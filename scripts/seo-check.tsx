@@ -37,6 +37,7 @@ const mustInclude = [
   'id="faq"',
   'id="contact"',
   'id="main"',
+  'id="hero-identity"',
   // nav + analytics ids
   'id="nav-item-articles"',
   'id="nav-cta"',
@@ -121,18 +122,23 @@ const notListed = onDisk.filter((slug) => !sitemap.includes(`<loc>https://anvesh
 const homepageSource = readFileSync(path.resolve(process.cwd(), "index.html"), "utf8");
 const jsonLdScripts = [...homepageSource.matchAll(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
 let faqSchemaPairs: Array<{ question: string; answer: string }> | null = null;
+let personSchema: { name?: string; url?: string; sameAs?: string[] } | null = null;
+let websiteName: string | null = null;
 let invalidHomepageJsonLd = false;
 for (const match of jsonLdScripts) {
   try {
     const document = JSON.parse(match[1]);
     const graph = Array.isArray(document["@graph"]) ? document["@graph"] : [document];
+    const person = graph.find((node: { [key: string]: unknown }) => node["@type"] === "Person");
+    const website = graph.find((node: { [key: string]: unknown }) => node["@type"] === "WebSite");
+    if (person && !personSchema) personSchema = person;
+    if (website && !websiteName) websiteName = website.name;
     const faqPage = graph.find((node: { [key: string]: unknown }) => node["@type"] === "FAQPage");
     if (faqPage) {
       faqSchemaPairs = (faqPage.mainEntity || []).map((item: { name: string; acceptedAnswer?: { text?: string } }) => ({
         question: item.name,
         answer: item.acceptedAnswer?.text || "",
       }));
-      break;
     }
   } catch {
     invalidHomepageJsonLd = true;
@@ -143,6 +149,13 @@ if (invalidHomepageJsonLd || !faqSchemaPairs) {
   missing.push("homepage must contain valid FAQPage structured data");
 } else if (JSON.stringify(faqSchemaPairs) !== JSON.stringify(visibleFaqPairs)) {
   missing.push("homepage FAQPage structured data must exactly match the visible FAQ copy in src/data.ts");
+}
+if (websiteName !== "Anvesh Seeli" || personSchema?.name !== "Anvesh Seeli" || personSchema?.url !== "https://anveshseeli.com") {
+  missing.push("homepage entity schema must consistently identify Anvesh Seeli");
+}
+const personProfiles = personSchema?.sameAs || [];
+if (!personProfiles.includes("https://www.linkedin.com/in/anvesh-seeli/") || personProfiles.some((url) => /calendly\\.com/i.test(url))) {
+  missing.push("Person sameAs should link to identity profiles, not booking pages");
 }
 
 /**
