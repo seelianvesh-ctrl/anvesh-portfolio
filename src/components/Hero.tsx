@@ -41,6 +41,12 @@ export default function Hero() {
         <div className="grid gap-12 pt-9 pb-14 md:pt-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)] lg:items-end lg:gap-16 lg:pt-14 lg:pb-16">
           {/* ------------------------------------------------ statement */}
           <div className="max-w-[46rem]">
+            <p
+              id="hero-identity"
+              className="mb-5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-ink"
+            >
+              Anvesh Seeli
+            </p>
             <h1 id="hero-heading" className="display-1 text-ink">
               <RiseBlock delay={0.05}>Performance</RiseBlock>{" "}
               <RiseBlock delay={0.13}>
