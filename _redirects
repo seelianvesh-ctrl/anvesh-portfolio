@@ -11,5 +11,5 @@ https://www.anveshseeli.com/* https://anveshseeli.com/:splat 301
 # Short resume PDF URL
 /resume.pdf /Anvesh_Seeli_Resume.pdf 301
 
-# Single-page app fallback
-/* /index.html 200
+# Unknown paths use the root 404.html page with a 404 response.
+# Do not add a catch-all rewrite to /index.html; it masks missing URLs.
