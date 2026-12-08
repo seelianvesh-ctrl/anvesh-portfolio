@@ -7,9 +7,10 @@
  * surface cannot quietly regress.
  */
 import { renderToStaticMarkup } from "react-dom/server";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import App from "../src/App";
+import { FAQS } from "../src/data";
 
 const html = renderToStaticMarkup(<App />);
 
@@ -112,6 +113,80 @@ const onDisk = readdirSync(path.join(publicDir, "articles"))
   .map((file) => `/articles/${file.replace(/\.html$/, "")}`);
 
 const notListed = onDisk.filter((slug) => !sitemap.includes(`<loc>https://anveshseeli.com${slug}</loc>`));
+
+/**
+ * Homepage FAQ structured data must stay in lockstep with the visible FAQ data.
+ * A hand-maintained schema answer previously drifted from src/data.ts.
+ */
+const homepageSource = readFileSync(path.resolve(process.cwd(), "index.html"), "utf8");
+const jsonLdScripts = [...homepageSource.matchAll(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+let faqSchemaPairs: Array<{ question: string; answer: string }> | null = null;
+let invalidHomepageJsonLd = false;
+for (const match of jsonLdScripts) {
+  try {
+    const document = JSON.parse(match[1]);
+    const graph = Array.isArray(document["@graph"]) ? document["@graph"] : [document];
+    const faqPage = graph.find((node: { [key: string]: unknown }) => node["@type"] === "FAQPage");
+    if (faqPage) {
+      faqSchemaPairs = (faqPage.mainEntity || []).map((item: { name: string; acceptedAnswer?: { text?: string } }) => ({
+        question: item.name,
+        answer: item.acceptedAnswer?.text || "",
+      }));
+      break;
+    }
+  } catch {
+    invalidHomepageJsonLd = true;
+  }
+}
+const visibleFaqPairs = FAQS.map(({ question, answer }) => ({ question, answer }));
+if (invalidHomepageJsonLd || !faqSchemaPairs) {
+  missing.push("homepage must contain valid FAQPage structured data");
+} else if (JSON.stringify(faqSchemaPairs) !== JSON.stringify(visibleFaqPairs)) {
+  missing.push("homepage FAQPage structured data must exactly match the visible FAQ copy in src/data.ts");
+}
+
+/**
+ * SEO descriptions should be complete sentences, not strings cut off at a
+ * character limit. Check both search snippets and social-card descriptions.
+ */
+function metaContent(html: string, attribute: "name" | "property", value: string): string | null {
+  const tags: string[] = Array.from(html.matchAll(/<meta\b[^>]*>/gi), (match) => match[0]);
+  const tag = tags.find((candidate) => {
+    const attr = candidate.match(new RegExp(`\\b${attribute}=(['"])(.*?)\\1`, "i"));
+    return attr?.[2]?.toLowerCase() === value.toLowerCase();
+  });
+  return tag?.match(/\bcontent=(["'])(.*?)\1/i)?.[2]?.trim() || null;
+}
+
+const incompleteDescriptions: string[] = [];
+for (const slug of onDisk) {
+  const articleHtml = readFileSync(path.join(publicDir, slug.replace(/^\//, "") + ".html"), "utf8");
+  for (const [kind, content] of [
+    ["meta description", metaContent(articleHtml, "name", "description")],
+    ["social description", metaContent(articleHtml, "property", "og:description")],
+  ] as const) {
+    if (!content || content.length > 180 || !/[.!?]$/.test(content)) {
+      incompleteDescriptions.push(`${slug} (${kind})`);
+    }
+  }
+}
+if (incompleteDescriptions.length) {
+  missing.push(`incomplete article descriptions:\n  ${incompleteDescriptions.join("\n  ")}`);
+}
+
+/**
+ * Unknown paths must reach the host's custom 404 page, not be rewritten to the
+ * homepage with a successful response (a soft 404).
+ */
+const rootRedirects = readFileSync(path.resolve(process.cwd(), "_redirects"), "utf8");
+const publicRedirects = readFileSync(path.join(publicDir, "_redirects"), "utf8");
+if (rootRedirects !== publicRedirects) missing.push("root and public _redirects files must match");
+if (/^\/\*\s+\/index\.html\s+200\s*$/m.test(publicRedirects)) {
+  missing.push("_redirects must not rewrite unknown URLs to the homepage");
+}
+if (!existsSync(path.join(publicDir, "404.html"))) {
+  missing.push("public/404.html must exist for unmatched URLs");
+}
 
 /**
  * Internal linking.
