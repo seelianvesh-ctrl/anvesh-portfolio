@@ -135,6 +135,9 @@ const missingBrandLogos = brandLogoFiles.filter(
 if (missingBrandLogos.length) {
   missing.push(`brand logos missing from local assets or homepage markup:\n  ${missingBrandLogos.join("\n  ")}`);
 }
+if (!html.includes('class="dominos-wordmark">Domino&#x27;s</span>')) {
+  missing.push("Domino's brand ribbon should show its name as text alongside the logo");
+}
 if (/https?:\/\/logo\.clearbit\.com/i.test(html)) {
   missing.push("homepage must not request brand logos from the remote Clearbit logo API");
 }
