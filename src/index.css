@@ -305,6 +305,44 @@ select:focus-visible {
 }
 
 /* ---------------------------------------------------------------------------
+   Hero portrait: desktop-only cursor light and restrained 3D depth
+--------------------------------------------------------------------------- */
+.hero-portrait-frame {
+  transform-style: preserve-3d;
+  transition: box-shadow 420ms var(--ease-out-quint);
+}
+
+.hero-image-surface {
+  transform: translateZ(14px);
+}
+
+.hero-portrait-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--hero-pointer-x, 50%) var(--hero-pointer-y, 50%),
+    rgba(255, 253, 248, 0.42) 0%,
+    rgba(217, 139, 98, 0.12) 38%,
+    transparent 72%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 420ms var(--ease-out-quint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-portrait-frame:hover {
+    box-shadow: 0 26px 64px -36px rgba(31, 27, 23, 0.7);
+  }
+
+  .hero-portrait-frame:hover .hero-portrait-spotlight {
+    opacity: 0.72;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Reduced motion: keep the layout, drop the movement
 --------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
