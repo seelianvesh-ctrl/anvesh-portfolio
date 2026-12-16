@@ -1,8 +1,10 @@
-import { useRef } from "react";
+import { useRef, type PointerEvent } from "react";
 import {
   motion,
+  useMotionValue,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from "motion/react";
 import { ArrowRight, Download } from "lucide-react";
@@ -29,6 +31,47 @@ export default function Hero() {
   });
   const portraitY = useTransform(scrollYProgress, [0, 1], [0, 42]);
   const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 0.985]);
+  // The photo moves gently against the card to create a lightweight parallax layer.
+  const portraitImageY = useTransform(scrollYProgress, [0, 1], [0, -14]);
+  // Spring-driven pointer tilt stays off touch screens and does not trigger React renders.
+  const portraitTiltXTarget = useMotionValue(0);
+  const portraitTiltYTarget = useMotionValue(0);
+  const portraitTiltX = useSpring(portraitTiltXTarget, {
+    stiffness: 190,
+    damping: 24,
+    mass: 0.38,
+  });
+  const portraitTiltY = useSpring(portraitTiltYTarget, {
+    stiffness: 190,
+    damping: 24,
+    mass: 0.38,
+  });
+
+  const handlePortraitPointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (reduce || event.pointerType !== "mouse") return;
+    const card = event.currentTarget.getBoundingClientRect();
+    const image = event.currentTarget.querySelector<HTMLElement>("[data-hero-image]");
+    const surface = image?.getBoundingClientRect() ?? card;
+    if (!card.width || !card.height || !surface.width || !surface.height) return;
+
+    const cardX = (event.clientX - card.left) / card.width;
+    const cardY = (event.clientY - card.top) / card.height;
+    const lightX = Math.min(1, Math.max(0, (event.clientX - surface.left) / surface.width));
+    const lightY = Math.min(1, Math.max(0, (event.clientY - surface.top) / surface.height));
+
+    portraitTiltXTarget.set((0.5 - cardY) * 4.5);
+    portraitTiltYTarget.set((cardX - 0.5) * 4.5);
+    event.currentTarget.style.setProperty("--hero-pointer-x", `${lightX * 100}%`);
+    event.currentTarget.style.setProperty("--hero-pointer-y", `${lightY * 100}%`);
+  };
+
+  const resetPortraitPointer = (event: PointerEvent<HTMLElement>) => {
+    portraitTiltXTarget.set(0);
+    portraitTiltYTarget.set(0);
+    event.currentTarget.style.setProperty("--hero-pointer-x", "50%");
+    event.currentTarget.style.setProperty("--hero-pointer-y", "50%");
+  };
+
   const openResume = () => (window as unknown as { openResumeGate?: () => void }).openResumeGate?.();
 
   return (
@@ -150,23 +193,37 @@ export default function Hero() {
             transition={{ duration: DUR.slow, delay: 0.24, ease: EASE_OUT }}
           >
             <motion.figure
-              className="relative bg-paper p-2.5 shadow-[0_18px_50px_-32px_rgba(31,27,23,0.55)] ring-1 ring-hairline"
-              style={reduce ? undefined : { y: portraitY, scale: portraitScale }}
+              className="hero-portrait-frame relative bg-paper p-2.5 shadow-[0_18px_50px_-32px_rgba(31,27,23,0.55)] ring-1 ring-hairline"
+              onPointerMove={handlePortraitPointerMove}
+              onPointerLeave={resetPortraitPointer}
+              style={
+                reduce
+                  ? undefined
+                  : {
+                      y: portraitY,
+                      scale: portraitScale,
+                      rotateX: portraitTiltX,
+                      rotateY: portraitTiltY,
+                      transformPerspective: 1100,
+                    }
+              }
             >
               <div
                 className="pointer-events-none absolute -left-2 top-10 h-20 w-[3px] bg-terracotta"
                 aria-hidden="true"
               />
-              <div className="relative overflow-hidden">
-                <img
+              <div className="hero-image-surface relative overflow-hidden" data-hero-image>
+                <motion.img
                   src="/anvesh-seeli.jpg"
                   alt="Anvesh Seeli, performance marketing and growth consultant"
                   width={400}
                   height={400}
                   loading="eager"
                   decoding="async"
-                  className="aspect-square w-full object-cover grayscale-[10%] transition-all duration-700 hover:scale-[1.02] hover:grayscale-0"
+                  style={reduce ? undefined : { y: portraitImageY, scale: 1.08 }}
+                  className="relative z-0 aspect-square w-full object-cover grayscale-[10%] transition-all duration-700 hover:grayscale-0"
                 />
+                <span className="hero-portrait-spotlight" aria-hidden="true" />
               </div>
               <figcaption className="flex flex-col gap-1 border-t border-hairline px-1 pb-1 pt-4">
                 <span className="font-serif text-lg font-medium text-ink">
