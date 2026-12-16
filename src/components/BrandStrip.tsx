@@ -28,22 +28,36 @@ export default function BrandStrip() {
 
       <div id="brand-logos-container" className="py-7 md:py-9">
         <Marquee duration={54}>
-          {BRANDS.map((brand) => (
-            <div
-              key={brand.src}
-              className="flex h-12 shrink-0 items-center justify-center px-8 sm:px-12"
-            >
-              <img
-                src={brand.src}
-                alt={`${brand.name} logo`}
-                width={brand.width}
-                height={brand.height}
-                loading="lazy"
-                decoding="async"
-                className="h-10 w-auto max-w-[8.5rem] object-contain opacity-55 grayscale transition-all duration-500 hover:opacity-100 hover:grayscale-0"
-              />
-            </div>
-          ))}
+          {BRANDS.map((brand) => {
+            const isDominos = brand.src === "/brand-logos/dominos.png";
+
+            return (
+              <div
+                key={brand.src}
+                className={`flex shrink-0 items-center justify-center px-8 sm:px-12 ${
+                  isDominos
+                    ? "h-14 gap-3 opacity-55 grayscale transition-all duration-500 hover:opacity-100 hover:grayscale-0"
+                    : "h-12"
+                }`}
+              >
+                <img
+                  src={brand.src}
+                  alt={isDominos ? "" : `${brand.name} logo`}
+                  width={brand.width}
+                  height={brand.height}
+                  loading="lazy"
+                  decoding="async"
+                  aria-hidden={isDominos ? true : undefined}
+                  className={
+                    isDominos
+                      ? "h-14 w-14 object-contain"
+                      : "h-10 w-auto max-w-[8.5rem] object-contain opacity-55 grayscale transition-all duration-500 hover:opacity-100 hover:grayscale-0"
+                  }
+                />
+                {isDominos && <span className="dominos-wordmark">Domino&apos;s</span>}
+              </div>
+            );
+          })}
         </Marquee>
       </div>
     </section>

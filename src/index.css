@@ -103,6 +103,17 @@ select:focus-visible {
     color: #5c5248;
   }
 
+  /* Live, bold lettering pairs with the Domino's mark without baking in text. */
+  .dominos-wordmark {
+    color: #006491;
+    font-family: "Arial Rounded MT Bold", "Arial Black", Arial, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
   /* Monospace folio numeral that sits in the page margin. */
   .folio {
     font-family: var(--font-mono);
