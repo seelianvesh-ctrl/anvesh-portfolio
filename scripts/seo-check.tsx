@@ -116,6 +116,30 @@ const onDisk = readdirSync(path.join(publicDir, "articles"))
 const notListed = onDisk.filter((slug) => !sitemap.includes(`<loc>https://anveshseeli.com${slug}</loc>`));
 
 /**
+ * Brand marks should be local assets, not dependent on a third-party logo API.
+ */
+const brandLogoFiles = [
+  "dominos.png",
+  "mars.png",
+  "pedigree.png",
+  "whiskas.png",
+  "sheba.png",
+  "amazon.png",
+  "jumia.png",
+];
+const missingBrandLogos = brandLogoFiles.filter(
+  (file) =>
+    !existsSync(path.join(publicDir, "brand-logos", file)) ||
+    !html.includes(`src="/brand-logos/${file}"`),
+);
+if (missingBrandLogos.length) {
+  missing.push(`brand logos missing from local assets or homepage markup:\n  ${missingBrandLogos.join("\n  ")}`);
+}
+if (/https?:\/\/logo\.clearbit\.com/i.test(html)) {
+  missing.push("homepage must not request brand logos from the remote Clearbit logo API");
+}
+
+/**
  * Homepage FAQ structured data must stay in lockstep with the visible FAQ data.
  * A hand-maintained schema answer previously drifted from src/data.ts.
  */

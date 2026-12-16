@@ -1,47 +1,20 @@
-import { useState } from "react";
 import Marquee from "./ui/Marquee";
 
 const BRANDS = [
-  { name: "Domino's Pizza", domain: "dominos.com" },
-  { name: "Mars", domain: "mars.com" },
-  { name: "Pedigree", domain: "pedigree.com" },
-  { name: "Whiskas", domain: "whiskas.com" },
-  { name: "Sheba", domain: "sheba.com" },
-  { name: "Amazon", domain: "amazon.com" },
-  { name: "Jumia", domain: "jumia.com" },
-];
+  { name: "Domino's Pizza", src: "/brand-logos/dominos.png", width: 240, height: 240 },
+  { name: "Mars", src: "/brand-logos/mars.png", width: 386, height: 111 },
+  { name: "Pedigree", src: "/brand-logos/pedigree.png", width: 240, height: 255 },
+  { name: "Whiskas", src: "/brand-logos/whiskas.png", width: 240, height: 240 },
+  { name: "Sheba", src: "/brand-logos/sheba.png", width: 240, height: 240 },
+  { name: "Amazon", src: "/brand-logos/amazon.png", width: 600, height: 181 },
+  { name: "Jumia", src: "/brand-logos/jumia.png", width: 300, height: 56 },
+] as const;
 
 /**
- * Brand ticker.
- *
- * Full-bleed band so the page opens up after the hero. Marks are desaturated
- * until hovered, and fall back to a typeset wordmark if the logo host is
- * unreachable.
+ * Brand ticker using local copies of each brand's logo. This avoids remote logo
+ * API dependencies and keeps every mark available without a third-party request.
  */
 export default function BrandStrip() {
-  const [failedDomains, setFailedDomains] = useState<Record<string, boolean>>({});
-
-  const mark = (brand: (typeof BRANDS)[number]) =>
-    failedDomains[brand.domain] ? (
-      <span className="whitespace-nowrap font-serif text-sm font-medium uppercase tracking-[0.14em] text-muted-ink">
-        {brand.name}
-      </span>
-    ) : (
-      <img
-        src={`https://logo.clearbit.com/${brand.domain}`}
-        alt={`${brand.name} Logo`}
-        width={112}
-        height={32}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() =>
-          setFailedDomains((prev) => ({ ...prev, [brand.domain]: true }))
-        }
-        className="h-8 w-[112px] object-contain opacity-55 grayscale transition-all duration-500 hover:opacity-100 hover:grayscale-0"
-      />
-    );
-
   return (
     <section className="border-b border-hairline bg-band">
       <div className="mx-auto max-w-[1440px] px-6 pt-7 md:px-10 lg:px-14">
@@ -57,10 +30,18 @@ export default function BrandStrip() {
         <Marquee duration={54}>
           {BRANDS.map((brand) => (
             <div
-              key={brand.domain}
+              key={brand.src}
               className="flex h-12 shrink-0 items-center justify-center px-8 sm:px-12"
             >
-              {mark(brand)}
+              <img
+                src={brand.src}
+                alt={`${brand.name} logo`}
+                width={brand.width}
+                height={brand.height}
+                loading="lazy"
+                decoding="async"
+                className="h-10 w-auto max-w-[8.5rem] object-contain opacity-55 grayscale transition-all duration-500 hover:opacity-100 hover:grayscale-0"
+              />
             </div>
           ))}
         </Marquee>
