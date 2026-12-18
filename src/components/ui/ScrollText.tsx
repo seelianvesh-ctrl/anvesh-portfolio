@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import type { MotionValue } from "motion/react";
+import { usePrefersReducedMotion } from "../../lib/motion";
 
 /**
  * Statement paragraph that sets itself as you scroll.
@@ -16,7 +17,7 @@ export default function ScrollText({
   text: string;
   className?: string;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const ref = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -60,10 +61,10 @@ function Word({
   progress: MotionValue<number>;
   range: [number, number];
 }) {
-  const opacity = useTransform(progress, range, [0.22, 1]);
+  const color = useTransform(progress, range, ["#606b61", "#162019"]);
   return (
     <>
-      <motion.span style={{ opacity }}>{children}</motion.span>{" "}
+      <motion.span style={{ color }}>{children}</motion.span>{" "}
     </>
   );
 }

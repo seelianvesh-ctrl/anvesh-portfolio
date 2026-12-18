@@ -1,5 +1,6 @@
 import type { ReactNode, PointerEvent } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
+import { usePrefersReducedMotion } from "../../lib/motion";
 
 export default function Magnetic({
   children,
@@ -10,7 +11,7 @@ export default function Magnetic({
   className?: string;
   strength?: number;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const springX = useSpring(x, { stiffness: 260, damping: 20, mass: 0.35 });

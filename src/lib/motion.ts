@@ -6,7 +6,6 @@
  * degrades to a plain fade when the visitor asks for reduced motion.
  */
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
 import type Lenis from "lenis";
 
 export const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -46,6 +45,33 @@ export const DUR = {
 /** Trigger point used by every scroll reveal on the page. */
 export const VIEWPORT = { once: true, margin: "-8% 0px -12% 0px" } as const;
 
+/**
+ * Read the OS motion preference after hydration so server-rendered motion props
+ * match the browser's first render. The HTML `no-js` fallback keeps reveals
+ * visible until this preference has been applied.
+ */
+export function usePrefersReducedMotion() {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      setPrefersReducedMotion(preference.matches);
+      document.documentElement.classList.toggle("reduce-motion", preference.matches);
+    };
+    update();
+    if (typeof preference.addEventListener === "function") {
+      preference.addEventListener("change", update);
+      return () => preference.removeEventListener("change", update);
+    }
+    preference.addListener(update);
+    return () => preference.removeListener(update);
+  }, []);
+
+  return prefersReducedMotion;
+}
+
 type RevealOptions = {
   /** Travel distance in px. */
   distance?: number;
@@ -68,7 +94,7 @@ export function useReveal({
   duration = DUR.base,
   from = "below",
 }: RevealOptions = {}) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   if (reduce) {
     return {
@@ -98,7 +124,7 @@ export function useReveal({
  * (credentials, notes, capability items).
  */
 export function useStagger(step = 0.08) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   return {
     container: {
@@ -171,36 +197,71 @@ export function track(event: string, params?: Record<string, unknown>) {
   if (typeof gtag === "function") gtag("event", event, params);
 }
 
-/** Smooth-scrolls an element beneath the floating nav. */
+/** Smooth-scrolls an element beneath the floating masthead. */
 export function scrollToElement(el: HTMLElement | null, offset = 112) {
-  if (!el) return;
+  if (!el) return false;
+
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   if (lenisInstance) {
-    lenisInstance.scrollTo(el, {
-      offset: -offset,
-      duration: 0.82,
-      easing: cubicBezier(...EASE_OUT),
-    });
-    return;
+    try {
+      lenisInstance.scrollTo(el, {
+        offset: -offset,
+        duration: reduced ? 0 : 0.82,
+        easing: cubicBezier(...EASE_OUT),
+      });
+      return true;
+    } catch {
+      // Keep the anchor usable if Lenis is not ready or has been torn down.
+    }
   }
 
   const top = el.getBoundingClientRect().top + window.scrollY - offset;
-  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+  try {
+    window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+  } catch {
+    el.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
+  }
+  return true;
 }
 
 export function scrollToTop() {
   if (lenisInstance) {
-    lenisInstance.scrollTo(0, { duration: 0.82, easing: cubicBezier(...EASE_OUT) });
-    return;
+    try {
+      lenisInstance.scrollTo(0, {
+        duration: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 0.82,
+        easing: cubicBezier(...EASE_OUT),
+      });
+      return;
+    } catch {
+      // Fall through to native scrolling below.
+    }
   }
-  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
 }
 
-/** Smooth-scrolls to a section by id, clearing the floating nav. */
+/**
+ * Enhances a real fragment link: record a history entry, then scroll beneath
+ * the fixed header. Callers leave the browser's native anchor behavior intact
+ * if this function returns false (for example, if a target is missing).
+ */
 export function scrollToSection(id: string) {
   const el = document.getElementById(id);
   if (!el) return false;
-  scrollToElement(el);
-  return true;
+
+  const hash = `#${encodeURIComponent(id)}`;
+  if (window.location.hash !== hash) {
+    const destination = `${window.location.pathname}${window.location.search}${hash}`;
+    try {
+      window.history.pushState(
+        { ...(window.history.state ?? {}), portfolioSection: id },
+        "",
+        destination,
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  return scrollToElement(el);
 }

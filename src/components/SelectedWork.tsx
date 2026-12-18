@@ -1,10 +1,10 @@
 import { useState, type PointerEvent } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import SectionHeader from "./ui/SectionHeader";
 import Mark from "./ui/Mark";
 import { CASE_STUDIES } from "../data";
 import type { CaseStudy } from "../types";
-import { DUR, EASE_OUT, EASE_IO, track } from "../lib/motion";
+import { DUR, EASE_OUT, EASE_IO, track, usePrefersReducedMotion } from "../lib/motion";
 
 const PROJECT_PERIODS: Record<string, string> = {
   dominos: "Aug 2021 – Mar 2023",
@@ -70,7 +70,7 @@ function CaseRow({
   isOpen: boolean;
   onToggle: () => void;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const rotateXTarget = useMotionValue(0);
   const rotateYTarget = useMotionValue(0);
   const rotateX = useSpring(rotateXTarget, { stiffness: 180, damping: 24, mass: 0.35 });

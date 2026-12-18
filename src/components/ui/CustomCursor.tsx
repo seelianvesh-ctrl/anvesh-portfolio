@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
+import { usePrefersReducedMotion } from "../../lib/motion";
 
 export default function CustomCursor() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
   const ringX = useSpring(x, { stiffness: 520, damping: 42, mass: 0.28 });

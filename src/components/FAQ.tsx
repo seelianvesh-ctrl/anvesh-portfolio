@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import SectionHeader from "./ui/SectionHeader";
 import Mark from "./ui/Mark";
 import { FAQS } from "../data";
-import { EASE_IO, EASE_OUT } from "../lib/motion";
+import { EASE_IO, EASE_OUT, usePrefersReducedMotion } from "../lib/motion";
 
 /**
  * Frequently asked questions.
@@ -70,7 +70,7 @@ function Row({
   isOpen: boolean;
   onToggle: () => void;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   return (
     <motion.article
@@ -96,7 +96,7 @@ function Row({
         <span className="flex items-baseline gap-4 md:gap-6">
           <span
             className={`font-mono text-[10px] tracking-[0.2em] tnum transition-colors duration-300 ${
-              isOpen ? "text-terracotta" : "text-muted-ink/60"
+              isOpen ? "text-terracotta" : "text-muted-ink"
             }`}
           >
             {String(index + 1).padStart(2, "0")}

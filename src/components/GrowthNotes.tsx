@@ -3,6 +3,12 @@ import SectionHeader from "./ui/SectionHeader";
 import { GROWTH_NOTES } from "../data";
 import { useStagger } from "../lib/motion";
 
+const ARTICLE_LINKS: Record<string, string> = {
+  "note-1": "/articles/geo-incrementality-testing",
+  "note-2": "/articles/sampling-led-acquisition",
+  "note-3": "/articles/ga4-gtm-tracking-audit",
+};
+
 /**
  * Field notes. Three paragraphs, numbered like a printed column, with a rule
  * that extends and the whole card lifting a few pixels on hover.
@@ -38,7 +44,7 @@ export default function GrowthNotes() {
                 <span className="font-mono text-[10px] tracking-[0.18em] text-terracotta tnum">
                   VOL. {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink/70">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-ink">
                   Observation
                 </span>
               </div>
@@ -50,6 +56,13 @@ export default function GrowthNotes() {
               <p className="mt-4 font-body text-[0.96rem] leading-relaxed text-muted-ink">
                 {note.content}
               </p>
+              <a
+                href={ARTICLE_LINKS[note.id]}
+                className="group/link mt-6 inline-flex min-h-11 items-center gap-2 self-start text-[0.74rem] font-semibold text-ink underline-offset-4 transition-colors hover:text-muted-ink hover:underline"
+              >
+                Read the related field note
+                <span aria-hidden="true" className="transition-transform duration-200 group-hover/link:translate-x-1">→</span>
+              </a>
             </motion.article>
           ))}
         </motion.div>

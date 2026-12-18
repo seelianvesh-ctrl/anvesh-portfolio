@@ -8,7 +8,7 @@ import {
   Linkedin,
   Mail,
 } from "lucide-react";
-import { scrollToTop, useReveal, track } from "../lib/motion";
+import { scrollToSection, useReveal, track } from "../lib/motion";
 import Magnetic from "./ui/Magnetic";
 
 const BOOKING_URL = "https://calendly.com/seelianvesh/30min";
@@ -26,9 +26,9 @@ export default function Contact() {
       <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
         <motion.div
           {...heading}
-          className="grid gap-x-14 gap-y-12 lg:grid-cols-12"
+          className="grid grid-cols-1 gap-x-14 gap-y-12 lg:grid-cols-12"
         >
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <p className="eyebrow text-[#E2D9CC]/70">Collaboration</p>
             <h2
               id="contact-heading"
@@ -46,7 +46,7 @@ export default function Contact() {
 
           <div
             id="contact-touchpoints"
-            className="flex flex-col lg:col-span-6 lg:pl-6"
+            className="flex min-w-0 flex-col lg:col-span-6 lg:pl-6"
           >
             <Magnetic className="w-full">
               <Row
@@ -135,8 +135,16 @@ export default function Contact() {
             <a
               href="#home"
               onClick={(event) => {
-                event.preventDefault();
-                scrollToTop();
+                if (
+                  event.button === 0 &&
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.shiftKey &&
+                  !event.altKey &&
+                  scrollToSection("home")
+                ) {
+                  event.preventDefault();
+                }
               }}
               className="group flex items-center gap-2 transition-colors duration-200 hover:text-white"
               aria-label="Back to top"

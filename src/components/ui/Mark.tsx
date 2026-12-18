@@ -1,9 +1,9 @@
-import { motion, useReducedMotion } from "motion/react";
-import { EASE_OUT } from "../../lib/motion";
+import { motion } from "motion/react";
+import { EASE_OUT, usePrefersReducedMotion } from "../../lib/motion";
 
 /** Springing plus mark shared by work cards, capability rows and FAQ items. */
 export default function Mark({ open }: { open: boolean }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   return (
     <span

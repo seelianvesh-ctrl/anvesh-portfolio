@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { useReducedMotion } from "motion/react";
+import { usePrefersReducedMotion } from "../../lib/motion";
 
 type MarqueeProps = {
   children: ReactNode;
@@ -20,7 +20,7 @@ export default function Marquee({
   className = "",
   staticClassName = "",
 }: MarqueeProps) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   if (reduce) {
     return (

@@ -1,5 +1,6 @@
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { useRef } from "react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { usePrefersReducedMotion } from "../../lib/motion";
 
 /**
  * Chapter header used by the editorial sections.
@@ -26,7 +27,7 @@ export default function SectionHeader({
   layout = "split",
   tone = "light",
 }: SectionHeaderProps) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const ruleRef = useRef<HTMLSpanElement>(null);
   const { scrollYProgress } = useScroll({
     target: ruleRef,

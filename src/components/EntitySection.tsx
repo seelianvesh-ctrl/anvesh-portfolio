@@ -1,6 +1,6 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { RiseBlock } from "./ui/Reveal";
-import { EASE_OUT, useReveal } from "../lib/motion";
+import { EASE_OUT, useReveal, usePrefersReducedMotion } from "../lib/motion";
 
 const PROOF_POINTS = [
   "Performance marketing and growth professional based in India",
@@ -9,7 +9,7 @@ const PROOF_POINTS = [
 ];
 
 export default function EntitySection() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const body = useReveal({ distance: 18 });
   const list = useReveal({ distance: 14, delay: 0.06 });
 
