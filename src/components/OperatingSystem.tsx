@@ -1,6 +1,6 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import SectionHeader from "./ui/SectionHeader";
-import { DUR, EASE_OUT } from "../lib/motion";
+import { DUR, EASE_OUT, usePrefersReducedMotion } from "../lib/motion";
 
 const STEPS = [
   {
@@ -36,10 +36,10 @@ const STEPS = [
 ];
 
 export default function OperatingSystem() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
 
   return (
-    <section id="operating-system" className="border-t border-hairline bg-[#F2F3EF]">
+    <section id="operating-system" className="border-t border-hairline bg-band">
       <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
         <SectionHeader
           folio="05"

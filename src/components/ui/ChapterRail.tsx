@@ -1,5 +1,5 @@
-import { motion, useReducedMotion } from "motion/react";
-import { scrollToSection } from "../../lib/motion";
+import { motion } from "motion/react";
+import { scrollToSection, usePrefersReducedMotion } from "../../lib/motion";
 import { useActiveSection, useScrollY } from "../../lib/scroll";
 
 /**
@@ -21,7 +21,7 @@ const CHAPTERS: Chapter[] = [
 ];
 
 export default function ChapterRail() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const active = useActiveSection();
   const y = useScrollY();
   const visible = y > 320;

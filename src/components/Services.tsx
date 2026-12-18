@@ -41,7 +41,7 @@ export default function Services() {
                   <h3 className="text-[1.28rem] font-semibold leading-snug tracking-[-0.05em] text-ink md:text-[1.55rem]">
                     {service.title}
                   </h3>
-                  <span className="font-mono text-[10px] tracking-[0.2em] text-muted-ink/60 transition-colors duration-300 group-hover:text-ink tnum">
+                  <span className="font-mono text-[10px] tracking-[0.2em] text-muted-ink transition-colors duration-300 group-hover:text-ink tnum">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
@@ -79,9 +79,17 @@ export default function Services() {
                 <a
                   href="#contact"
                   onClick={(event) => {
-                    event.preventDefault();
                     track("service_cta_click", { service: service.title });
-                    scrollToSection("contact");
+                    if (
+                      event.button === 0 &&
+                      !event.metaKey &&
+                      !event.ctrlKey &&
+                      !event.shiftKey &&
+                      !event.altKey &&
+                      scrollToSection("contact")
+                    ) {
+                      event.preventDefault();
+                    }
                   }}
                   className="group/link inline-flex items-center gap-3 text-[0.78rem] font-semibold text-ink transition-colors hover:text-muted-ink"
                 >

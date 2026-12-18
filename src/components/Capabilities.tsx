@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import SectionHeader from "./ui/SectionHeader";
 import Mark from "./ui/Mark";
-import { EASE_IO, EASE_OUT } from "../lib/motion";
+import { EASE_IO, EASE_OUT, usePrefersReducedMotion } from "../lib/motion";
 
 const CAPABILITIES = [
   {
@@ -53,16 +53,17 @@ const CAPABILITIES = [
 ];
 
 export default function Capabilities() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="capabilities" className="border-t border-hairline">
+    <section id="capabilities" className="border-t border-hairline-dark bg-deep-charcoal text-cream">
       <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
         <SectionHeader
           folio="03"
           eyebrow="Capabilities"
           title="A structured framework for growth."
+          tone="dark"
         />
 
         <div className="mt-11 flex flex-col gap-3" id="capabilities-list">

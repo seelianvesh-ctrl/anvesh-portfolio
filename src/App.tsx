@@ -19,7 +19,12 @@ import ResumeGateModal from "./components/ResumeGateModal";
 import CustomCursor from "./components/ui/CustomCursor";
 import ScrollProgress from "./components/ui/ScrollProgress";
 import ChapterRail from "./components/ui/ChapterRail";
-import { setLenis } from "./lib/motion";
+import {
+  scrollToElement,
+  scrollToTop,
+  setLenis,
+  usePrefersReducedMotion,
+} from "./lib/motion";
 import { startScrollTracking } from "./lib/scroll";
 
 const SECTION_IDS = [
@@ -37,6 +42,16 @@ const SECTION_IDS = [
 ];
 
 export default function App() {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    const systemPrefersReducedMotion =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    if (prefersReducedMotion !== systemPrefersReducedMotion) return;
+    document.documentElement.classList.remove("no-js");
+    document.documentElement.classList.add("js");
+  }, [prefersReducedMotion]);
+
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("resume") !== "gate") return;
     const timer = window.setTimeout(() => {
@@ -47,6 +62,33 @@ export default function App() {
   }, []);
 
   useEffect(() => startScrollTracking(SECTION_IDS), []);
+
+  useEffect(() => {
+    const restoreFragment = () => {
+      let id = "";
+      try {
+        id = decodeURIComponent(window.location.hash.slice(1));
+      } catch {
+        return;
+      }
+
+      const target = id ? document.getElementById(id) : null;
+      if (target) scrollToElement(target);
+      else if (!id) scrollToTop();
+    };
+
+    const restoreInitialFragment = () => {
+      if (window.location.hash) window.requestAnimationFrame(restoreFragment);
+    };
+
+    window.addEventListener("popstate", restoreFragment);
+    window.addEventListener("hashchange", restoreFragment);
+    restoreInitialFragment();
+    return () => {
+      window.removeEventListener("popstate", restoreFragment);
+      window.removeEventListener("hashchange", restoreFragment);
+    };
+  }, []);
 
   return (
     <LenisRoot>
@@ -85,8 +127,12 @@ function LenisRoot({ children }: { children: React.ReactNode }) {
     const update = () => setSmoothScroll(!preference.matches);
     update();
     setReady(true);
-    preference.addEventListener("change", update);
-    return () => preference.removeEventListener("change", update);
+    if (typeof preference.addEventListener === "function") {
+      preference.addEventListener("change", update);
+      return () => preference.removeEventListener("change", update);
+    }
+    preference.addListener(update);
+    return () => preference.removeListener(update);
   }, []);
 
   useEffect(() => {

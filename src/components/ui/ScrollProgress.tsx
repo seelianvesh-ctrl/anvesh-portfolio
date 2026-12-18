@@ -1,11 +1,12 @@
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { usePrefersReducedMotion } from "../../lib/motion";
 
 /**
  * Reading progress: a 2px lime hairline pinned to the top of the viewport.
  * Driven by a motion value, so it never triggers a React render.
  */
 export default function ScrollProgress() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const { scrollYProgress } = useScroll();
   const smooth = useSpring(scrollYProgress, {
     stiffness: 140,

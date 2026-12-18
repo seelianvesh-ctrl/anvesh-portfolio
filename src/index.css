@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
-/* Portfolio visual system: clean paper, charcoal, and a single lime accent. */
+/* Signal-led identity: pale field paper, evergreen ink, and a precise lime signal. */
 @theme {
   --font-serif: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --font-sans: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
 
-  --color-cream: #f9f9f9;
+  --color-cream: #f4f6ef;
   --color-paper: #ffffff;
-  --color-band: #f2f3ef;
-  --color-ink: #1c1c1c;
-  --color-ink-soft: #30312e;
-  --color-muted-ink: #62635f;
-  --color-terracotta: #1c1c1c;
-  --color-ember: #e7ff25;
-  --color-lime: #e7ff25;
-  --color-deep-charcoal: #1c1c1c;
-  --color-hairline: #e5e6e2;
-  --color-hairline-dark: #41423e;
+  --color-band: #eaf0e6;
+  --color-ink: #162019;
+  --color-ink-soft: #28372c;
+  --color-muted-ink: #606b61;
+  --color-terracotta: #162019;
+  --color-ember: #c9f06c;
+  --color-lime: #d4f663;
+  --color-deep-charcoal: #132018;
+  --color-hairline: #dce3d9;
+  --color-hairline-dark: #34443a;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-quart: cubic-bezier(0.65, 0, 0.35, 1);
@@ -30,13 +30,10 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-html {
   scroll-behavior: auto;
-  scroll-padding-top: 7rem;
-  background: #f9f9f9;
-  color: #1c1c1c;
+  scroll-padding-top: 0;
+  background: #f4f6ef;
+  color: #162019;
   font-family: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.55;
@@ -44,12 +41,21 @@ html {
   text-size-adjust: 100%;
 }
 
+html,
 body {
   min-width: 320px;
   margin: 0;
-  background: #f9f9f9;
-  color: #1c1c1c;
+}
+
+body {
   overflow-x: hidden;
+  background: #f4f6ef;
+  color: #162019;
+}
+
+#main,
+section[id] {
+  scroll-margin-top: 7rem;
 }
 
 h1,
@@ -86,14 +92,14 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #1c1c1c;
+  outline: 3px solid #d4f663;
   outline-offset: 3px;
-  box-shadow: 0 0 0 5px #e7ff25;
+  box-shadow: 0 0 0 2px #162019;
 }
 
 ::selection {
-  color: #1c1c1c;
-  background: #e7ff25;
+  color: #162019;
+  background: #d4f663;
 }
 
 @layer components {
@@ -101,28 +107,28 @@ textarea:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    color: #62635f;
+    color: #606b61;
     font-family: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
-    font-size: 0.7rem;
-    font-weight: 650;
+    font-size: 0.69rem;
+    font-weight: 680;
     letter-spacing: 0.13em;
     line-height: 1.3;
     text-transform: uppercase;
   }
 
   .eyebrow::before {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: #e7ff25;
-    content: "";
+    width: 0.48rem;
+    height: 0.48rem;
     flex: 0 0 auto;
+    border-radius: 999px;
+    background: #c9f06c;
+    content: "";
   }
 
   .folio {
-    color: #62635f;
-    font-family: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
-    font-size: 0.7rem;
+    color: #606b61;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
     font-weight: 600;
     letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
@@ -150,9 +156,9 @@ textarea:focus-visible {
   }
 
   .lede {
-    color: #555651;
+    color: #606b61;
     font-size: clamp(1rem, 1.25vw, 1.12rem);
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   .tnum {
@@ -161,10 +167,10 @@ textarea:focus-visible {
   }
 
   .portfolio-card {
-    border: 1px solid #e5e6e2;
-    border-radius: 18px;
+    border: 1px solid #dce3d9;
+    border-radius: 22px;
     background: #fff;
-    box-shadow: 0 16px 44px -34px rgb(28 28 28 / 22%);
+    box-shadow: 0 18px 52px -38px rgb(22 32 25 / 28%);
   }
 
   .portfolio-pill {
@@ -176,19 +182,23 @@ textarea:focus-visible {
     align-items: center;
     justify-content: center;
     gap: 0.7rem;
-    border: 1px solid #e7ff25;
+    min-height: 2.8rem;
+    border: 1px solid #d4f663;
     border-radius: 999px;
-    background: #e7ff25;
-    color: #1c1c1c;
+    background: #d4f663;
+    color: #162019;
     font-size: 0.78rem;
-    font-weight: 650;
+    font-weight: 680;
     letter-spacing: -0.01em;
-    transition: transform 260ms var(--ease-out-quint), box-shadow 260ms var(--ease-out-quint), background-color 260ms ease;
+    transition:
+      transform 260ms var(--ease-out-quint),
+      box-shadow 260ms var(--ease-out-quint),
+      background-color 260ms ease;
   }
 
   .portfolio-lime-button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px -16px rgb(28 28 28 / 55%);
+    box-shadow: 0 14px 30px -18px rgb(0 0 0 / 48%);
   }
 
   .portfolio-dark-button {
@@ -196,34 +206,73 @@ textarea:focus-visible {
     align-items: center;
     justify-content: center;
     gap: 0.7rem;
-    border: 1px solid #1c1c1c;
+    min-height: 2.8rem;
+    border: 1px solid #162019;
     border-radius: 999px;
-    background: #1c1c1c;
-    color: #f9f9f9;
+    background: #162019;
+    color: #f4f6ef;
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 640;
     transition: transform 260ms var(--ease-out-quint), background-color 260ms ease;
   }
 
   .portfolio-dark-button:hover {
     transform: translateY(-2px);
-    background: #333430;
+    background: #28372c;
+  }
+
+  .portfolio-outline-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 2.8rem;
+    border: 1px solid rgb(244 246 239 / 28%);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 4%);
+    color: #f4f6ef;
+    font-size: 0.78rem;
+    font-weight: 640;
+    transition: background-color 220ms ease, border-color 220ms ease, transform 220ms ease;
+  }
+
+  .portfolio-outline-button:hover {
+    transform: translateY(-2px);
+    border-color: rgb(212 246 99 / 70%);
+    background: rgb(255 255 255 / 9%);
   }
 }
 
-/* Skip navigation remains visible to keyboard users. */
+.site-header-bar {
+  border-color: rgb(255 255 255 / 12%);
+  background: rgb(19 32 24 / 87%);
+}
+
+.site-primary-nav {
+  background: rgb(255 255 255 / 6%);
+}
+
+.site-mobile-nav {
+  border-color: rgb(255 255 255 / 14%);
+  background: #132018;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Keyboard navigation stays discoverable above the fixed masthead. */
 .skip-link {
   position: fixed;
   z-index: 120;
   top: 0.75rem;
   left: 0.75rem;
   transform: translateY(-160%);
+  border: 1px solid rgb(255 255 255 / 16%);
   border-radius: 999px;
-  background: #1c1c1c;
-  padding: 0.7rem 1rem;
-  color: #f9f9f9;
+  background: #162019;
+  padding: 0.75rem 1rem;
+  color: #f4f6ef;
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 650;
+  text-decoration: none;
   transition: transform 200ms var(--ease-out-quint);
 }
 
@@ -235,7 +284,7 @@ textarea:focus-visible {
   display: none;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
   html.no-js .no-js-mobile-navigation {
     display: flex;
   }
@@ -245,20 +294,49 @@ textarea:focus-visible {
   }
 }
 
-/* Clean, very subtle ambient light; no grain texture or raster effects. */
+/* Apply reduced motion before React hydrates, so SSR reveal styles never hide content. */
+html.reduce-motion [style*="clip-path"] {
+  clip-path: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html.reduce-motion .motion-reveal-text,
+html.reduce-motion #hero-heading [style*="transform"] {
+  transform: none !important;
+}
+
+/* A quiet coordinate grid gives the hero its instrument-panel character. */
 .portfolio-hero-glow {
-  background:
-    radial-gradient(ellipse at 72% 25%, rgb(231 255 37 / 19%) 0, transparent 31%),
-    radial-gradient(ellipse at 8% 88%, rgb(231 255 37 / 10%) 0, transparent 27%);
+  color: #f4f6ef;
+  background-color: #132018;
+  background-image:
+    radial-gradient(ellipse at 82% 24%, rgb(201 240 108 / 13%) 0, transparent 30%),
+    radial-gradient(ellipse at 5% 92%, rgb(201 240 108 / 7%) 0, transparent 29%),
+    linear-gradient(135deg, #132018 0%, #17251a 55%, #101a14 100%);
+}
+
+.portfolio-hero-glow::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 3%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 3%) 1px, transparent 1px);
+  background-position: center center;
+  background-size: 56px 56px;
+  content: "";
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 72%, transparent);
+  pointer-events: none;
 }
 
 .portfolio-pointer-glow {
   background: radial-gradient(
-    320px circle at var(--hero-pointer-x, 70%) var(--hero-pointer-y, 34%),
-    rgb(231 255 37 / 22%),
+    360px circle at var(--hero-pointer-x, 72%) var(--hero-pointer-y, 35%),
+    rgb(201 240 108 / 17%),
     transparent 72%
   );
-  opacity: 0.75;
+  opacity: 0.72;
   transition: opacity 350ms ease;
 }
 
@@ -268,11 +346,13 @@ textarea:focus-visible {
   display: inline-block;
   isolation: isolate;
   padding-inline: 0.08em;
-  white-space: nowrap;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  white-space: normal;
 }
 
 .highlight-marker-dark {
-  color: #1c1c1c;
+  color: #162019;
 }
 
 .highlight-marker::before {
@@ -282,14 +362,36 @@ textarea:focus-visible {
   transform: rotate(-1.4deg) scaleX(0.92);
   transform-origin: left center;
   border-radius: 0.14em 0.2em 0.13em 0.17em;
-  background: #e7ff25;
+  background: #d4f663;
   content: "";
 }
 
+.portfolio-hero-glow .highlight-marker {
+  color: #162019;
+}
+
 .hero-stat {
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 12px 36px -28px rgb(28 28 28 / 22%);
+  min-height: 9.3rem;
+  border: 1px solid rgb(255 255 255 / 11%);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgb(255 255 255 / 8%), rgb(255 255 255 / 3%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%);
+  backdrop-filter: blur(12px);
+}
+
+.portfolio-hero-glow .hero-stat .text-ink,
+.portfolio-hero-glow .portfolio-card .text-ink {
+  color: #f4f6ef;
+}
+
+.portfolio-hero-glow .text-muted-ink {
+  color: rgb(244 246 239 / 67%);
+}
+
+.portfolio-hero-glow .portfolio-card {
+  border-color: rgb(255 255 255 / 12%);
+  background: rgb(255 255 255 / 5%);
+  box-shadow: 0 20px 54px -38px rgb(0 0 0 / 70%);
 }
 
 .stat-value-static {
@@ -308,7 +410,7 @@ html.reduce-motion .stat-value-dynamic {
   display: none;
 }
 
-html.js .stat-value-static {
+html.js:not(.reduce-motion) .stat-value-static {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -319,16 +421,192 @@ html.js .stat-value-static {
 }
 
 .hero-project-track {
-  scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(201 240 108 / 45%) transparent;
 }
 
 .hero-project-track::-webkit-scrollbar {
-  display: none;
+  height: 5px;
 }
 
-/* The profile portrait now lives in the founder section. */
+.hero-project-track::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgb(201 240 108 / 48%);
+}
+
+/* A diagram, not a chart: the orbit hints at a linked growth system without
+   implying any additional performance data. */
+.hero-visual {
+  position: relative;
+  min-height: 390px;
+  place-items: center;
+  isolation: isolate;
+}
+
+.hero-visual::before,
+.hero-visual::after {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgb(201 240 108 / 17%);
+  border-radius: 50%;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.hero-visual::before {
+  width: min(26vw, 340px);
+  aspect-ratio: 1;
+}
+
+.hero-visual::after {
+  width: min(19vw, 250px);
+  aspect-ratio: 1;
+  border-style: dashed;
+  border-color: rgb(201 240 108 / 23%);
+}
+
+.hero-visual-grid {
+  position: absolute;
+  inset: 4% 2%;
+  border: 1px solid rgb(255 255 255 / 7%);
+  border-radius: 48% 52% 58% 42% / 47% 44% 56% 53%;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(201 240 108 / 9%), transparent 50%),
+    repeating-linear-gradient(0deg, transparent 0 25px, rgb(255 255 255 / 4%) 26px),
+    repeating-linear-gradient(90deg, transparent 0 25px, rgb(255 255 255 / 4%) 26px);
+  opacity: 0.72;
+  transform: rotate(-9deg);
+}
+
+.hero-orbit {
+  position: relative;
+  display: grid;
+  width: min(29vw, 370px);
+  min-width: 290px;
+  aspect-ratio: 1;
+  place-items: center;
+}
+
+.hero-orbit::before,
+.hero-orbit::after {
+  position: absolute;
+  border: 1px solid rgb(201 240 108 / 27%);
+  border-radius: 50%;
+  content: "";
+}
+
+.hero-orbit::before {
+  inset: 14%;
+}
+
+.hero-orbit::after {
+  inset: 28%;
+  border-color: rgb(255 255 255 / 14%);
+}
+
+.hero-orbit-ring {
+  position: absolute;
+  inset: 2%;
+  border: 1px solid rgb(255 255 255 / 11%);
+  border-radius: 50%;
+  transform: rotate(-28deg) scaleY(0.76);
+}
+
+.hero-orbit-ring::before,
+.hero-orbit-ring::after {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d4f663;
+  box-shadow: 0 0 22px rgb(212 246 99 / 65%);
+  content: "";
+}
+
+.hero-orbit-ring::before {
+  top: 19%;
+  left: 10%;
+}
+
+.hero-orbit-ring::after {
+  right: 7%;
+  bottom: 24%;
+  width: 6px;
+  height: 6px;
+}
+
+.hero-orbit-core {
+  z-index: 1;
+  display: grid;
+  width: 100px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgb(212 246 99 / 55%);
+  border-radius: 50%;
+  background: #d4f663;
+  color: #162019;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.1em;
+  box-shadow: 0 0 0 12px rgb(212 246 99 / 8%), 0 0 64px rgb(212 246 99 / 19%);
+}
+
+.hero-orbit-node {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 999px;
+  background: rgb(19 32 24 / 86%);
+  padding: 0.62rem 0.85rem;
+  color: #f4f6ef;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  box-shadow: 0 14px 32px -20px rgb(0 0 0 / 75%);
+  white-space: nowrap;
+}
+
+.hero-orbit-node::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d4f663;
+  content: "";
+}
+
+.hero-orbit-node-one {
+  top: 13%;
+  left: 0;
+}
+
+.hero-orbit-node-two {
+  top: 52%;
+  right: -7%;
+}
+
+.hero-orbit-node-three {
+  bottom: 9%;
+  left: 14%;
+}
+
+.hero-visual-caption {
+  position: absolute;
+  right: 0;
+  bottom: 1.3rem;
+  color: rgb(244 246 239 / 52%);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* The profile portrait lives in the entity section and remains touch-safe. */
 .hero-portrait-frame {
   transform-style: preserve-3d;
   transition: box-shadow 420ms var(--ease-out-quint);
@@ -340,14 +618,14 @@ html.js .stat-value-static {
 
 .hero-portrait-spotlight {
   position: absolute;
-  inset: 0;
   z-index: 2;
+  inset: 0;
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
     240px circle at var(--hero-pointer-x, 50%) var(--hero-pointer-y, 50%),
     rgb(255 255 255 / 34%),
-    rgb(231 255 37 / 11%) 42%,
+    rgb(201 240 108 / 11%) 42%,
     transparent 72%
   );
   mix-blend-mode: soft-light;
@@ -356,7 +634,7 @@ html.js .stat-value-static {
 
 @media (hover: hover) and (pointer: fine) {
   .hero-portrait-frame:hover {
-    box-shadow: 0 26px 64px -36px rgb(28 28 28 / 36%);
+    box-shadow: 0 26px 64px -36px rgb(22 32 25 / 36%);
   }
 
   .hero-portrait-frame:hover .hero-portrait-spotlight {
@@ -364,14 +642,14 @@ html.js .stat-value-static {
   }
 }
 
-/* Logo strip. Two matching tracks keep the loop seamless and pause on hover. */
+/* Brand strip: animated only when motion is permitted; copies remain decorative. */
 .marquee {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
 }
 
 .dominos-wordmark {
-  color: #1c1c1c;
+  color: #162019;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -395,21 +673,7 @@ html.js .stat-value-static {
   to { transform: translate3d(-50%, 0, 0); }
 }
 
-/* Custom cursor is installed only for fine pointers and is never interactive. */
-@media (hover: hover) and (pointer: fine) {
-  html.has-custom-cursor,
-  html.has-custom-cursor * {
-    cursor: none !important;
-  }
-
-  html.has-custom-cursor input,
-  html.has-custom-cursor textarea,
-  html.has-custom-cursor select,
-  html.has-custom-cursor [contenteditable="true"] {
-    cursor: text !important;
-  }
-}
-
+/* Keep the native pointer: the custom marker is decorative, not a replacement. */
 .portfolio-cursor {
   position: fixed;
   z-index: 200;
@@ -426,15 +690,15 @@ html.js .stat-value-static {
 .portfolio-cursor-dot {
   width: 7px;
   height: 7px;
-  background: #1c1c1c;
+  background: #162019;
 }
 
 .portfolio-cursor-ring {
   width: 34px;
   height: 34px;
-  border: 1px solid rgb(28 28 28 / 42%);
-  background: rgb(249 249 249 / 20%);
-  color: #1c1c1c;
+  border: 1px solid rgb(22 32 25 / 42%);
+  background: rgb(244 246 239 / 20%);
+  color: #162019;
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -443,8 +707,8 @@ html.js .stat-value-static {
 .portfolio-cursor-ring.is-active {
   width: 48px;
   height: 48px;
-  border-color: #1c1c1c;
-  background: #e7ff25;
+  border-color: #162019;
+  background: #d4f663;
 }
 
 .portfolio-cursor-ring.is-view {
@@ -452,7 +716,7 @@ html.js .stat-value-static {
   height: 76px;
 }
 
-/* Expandable content is visible in the no-JS fallback. */
+/* Closed panels are still real HTML. No-JS visitors can read the whole page. */
 html.no-js #root .portfolio-collapse-panel {
   height: auto !important;
   overflow: visible !important;
@@ -473,7 +737,7 @@ html.no-js #root *::after {
   transition: none !important;
 }
 
-/* Reduced motion means visible content, not a delayed or hidden entrance. */
+/* Reduced motion makes every section immediately readable and every scroll native. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
@@ -517,6 +781,35 @@ html.no-js #root *::after {
   body,
   #root {
     background: #fff !important;
-    color: #1c1c1c !important;
+    color: #162019 !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-orbit {
+    width: 290px;
+    min-width: 0;
+  }
+
+  .portfolio-hero-glow::before {
+    background-size: 42px 42px;
+  }
+}
+
+@media (hover: none) {
+  .hero-pointer-glow,
+  .portfolio-pointer-glow {
+    opacity: 0.45;
+  }
+}
+
+/* Keep long display words inside the narrowest supported phone viewport. */
+@media (max-width: 359px) {
+  .portfolio-hero-glow #hero-heading {
+    font-size: clamp(2rem, 12vw, 2.3rem);
+  }
+
+  .display-2 {
+    font-size: 2rem;
   }
 }

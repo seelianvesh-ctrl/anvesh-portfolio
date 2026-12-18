@@ -1,15 +1,15 @@
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { motion, useScroll, useSpring } from "motion/react";
 import SectionHeader from "./ui/SectionHeader";
 import { TIMELINE } from "../data";
-import { useActiveIndex } from "../lib/motion";
+import { useActiveIndex, usePrefersReducedMotion } from "../lib/motion";
 
 /**
  * Career history as a dated ledger. The rule fills with the scroll and the
  * entry you are reading carries the lime marker.
  */
 export default function Timeline() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const listRef = useRef<HTMLOListElement>(null);
   const { active, setRef } = useActiveIndex(TIMELINE.length, 0.44);
 
@@ -74,7 +74,7 @@ export default function Timeline() {
                     >
                       {entry.period}
                     </p>
-                    <p className="font-mono text-[11px] tracking-[0.06em] text-muted-ink/70">
+                    <p className="font-mono text-[11px] tracking-[0.06em] text-muted-ink">
                       {entry.location}
                     </p>
                   </div>

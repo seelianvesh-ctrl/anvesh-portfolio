@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, X } from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { useActiveSection, useScrollY } from "../lib/scroll";
-import { EASE_OUT, scrollToSection, scrollToTop, track } from "../lib/motion";
+import { EASE_OUT, scrollToSection, track, usePrefersReducedMotion } from "../lib/motion";
 import Magnetic from "./ui/Magnetic";
 
 const NAV = [
@@ -13,13 +19,41 @@ const NAV = [
   { id: "services", label: "Services" },
   { id: "timeline", label: "Timeline" },
   { id: "credentials", label: "Credentials" },
+  { id: "growth-notes", label: "Notes" },
+  { id: "faq", label: "FAQ" },
   { id: "contact", label: "Contact" },
 ];
 
+const DESKTOP_NAV_IDS = new Set([
+  "about",
+  "work",
+  "capabilities",
+  "operating-system",
+  "services",
+  "growth-notes",
+  "contact",
+]);
+const DESKTOP_NAV = NAV.filter((item) => DESKTOP_NAV_IDS.has(item.id));
 const BOOKING_URL = "https://calendly.com/seelianvesh/30min";
 
+function isUnmodifiedPrimaryClick(event: ReactMouseEvent<HTMLAnchorElement>) {
+  return (
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
+
+/** Keep an exiting menu out of the tab order and accessibility tree. */
+function PresenceAwareNav(props: ComponentProps<typeof motion.nav>) {
+  const isPresent = useIsPresent();
+  return <motion.nav {...props} aria-hidden={!isPresent} inert={!isPresent} />;
+}
+
 export default function Header() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const active = useActiveSection();
@@ -30,25 +64,39 @@ export default function Header() {
     if (!menuOpen) return;
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        menuToggleRef.current?.focus();
-      }
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuToggleRef.current?.focus();
     };
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
+    const onResize = () => {
+      if (window.matchMedia("(min-width: 1280px)").matches) setMenuOpen(false);
+    };
+
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
     };
   }, [menuOpen]);
 
-  const go = (id: string) => {
-    const wasOpen = menuOpen;
+  const navigateToSection = (event: ReactMouseEvent<HTMLAnchorElement>, id: string) => {
+    if (!isUnmodifiedPrimaryClick(event)) return;
+
+    // Keep the anchor's native fragment behavior if the target or enhancement
+    // is unavailable. The custom scroll is only an enhancement to a real link.
+    if (!scrollToSection(id)) return;
+    event.preventDefault();
+
+    if (menuOpen) {
+      setMenuOpen(false);
+      window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+    }
+  };
+
+  const closeMenuAndRestoreFocus = () => {
     setMenuOpen(false);
-    scrollToSection(id);
-    if (wasOpen) menuToggleRef.current?.focus();
+    window.requestAnimationFrame(() => menuToggleRef.current?.focus());
   };
 
   const bookCall = (location: string) => {
@@ -56,46 +104,40 @@ export default function Header() {
   };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-5">
-      <div className="mx-auto max-w-[1320px]">
+    <header className="site-header pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-5">
+      <div className="mx-auto max-w-[1360px]">
         <div
-          className={`pointer-events-auto relative flex items-center justify-between gap-4 rounded-full border border-black/[0.06] bg-white/90 px-3 shadow-[0_10px_38px_-24px_rgba(28,28,28,0.34)] backdrop-blur-xl transition-[padding,box-shadow] duration-300 sm:px-5 ${
+          className={`site-header-bar pointer-events-auto relative flex items-center justify-between gap-3 rounded-full border px-3 shadow-[0_18px_55px_-34px_rgba(0,0,0,0.7)] backdrop-blur-xl transition-[min-height,box-shadow] duration-300 sm:gap-4 sm:px-5 ${
             compact ? "min-h-[58px]" : "min-h-[66px]"
           }`}
         >
           <a
             href="#home"
             id="nav-logo"
-            onClick={(event) => {
-              event.preventDefault();
-              scrollToTop();
-            }}
-            className="group flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full py-2 pl-1 text-left"
+            onClick={(event) => navigateToSection(event, "home")}
+            className="group flex shrink-0 items-center gap-2.5 rounded-full py-2 pl-1 text-left"
             aria-label="Anvesh Seeli, back to top"
           >
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-lime text-[0.82rem] font-extrabold tracking-[-0.08em] text-ink transition-transform duration-300 group-hover:rotate-6">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-lime text-[0.78rem] font-extrabold tracking-[-0.08em] text-ink transition-transform duration-300 group-hover:rotate-6">
               AS
             </span>
-            <span className="hidden text-[0.88rem] font-semibold tracking-[-0.045em] text-ink sm:inline">
+            <span className="hidden text-[0.85rem] font-semibold tracking-[-0.045em] text-cream sm:inline">
               Anvesh Seeli
             </span>
           </a>
 
-          <nav className="hidden items-center gap-0.5 rounded-full bg-[#F4F4F1] p-1 lg:flex" aria-label="Primary">
-            {NAV.map((item) => {
+          <nav className="site-primary-nav hidden items-center gap-0.5 rounded-full p-1 xl:flex" aria-label="Primary">
+            {DESKTOP_NAV.map((item) => {
               const isActive = active === item.id;
               return (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
                   id={`nav-item-${item.id}`}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    go(item.id);
-                  }}
+                  onClick={(event) => navigateToSection(event, item.id)}
                   aria-current={isActive ? "location" : undefined}
-                  className={`relative isolate rounded-full px-3.5 py-2 text-[0.72rem] font-medium transition-colors duration-200 ${
-                    isActive ? "text-ink" : "text-muted-ink hover:text-ink"
+                  className={`relative isolate rounded-full px-2.5 py-2 text-[0.68rem] font-medium transition-colors duration-200 2xl:px-3 ${
+                    isActive ? "text-ink" : "text-white/72 hover:text-white"
                   }`}
                 >
                   {isActive && (
@@ -116,13 +158,13 @@ export default function Header() {
             <a
               href="/articles/"
               id="nav-item-articles"
-              className="rounded-full px-3.5 py-2 text-[0.72rem] font-medium text-muted-ink transition-colors hover:text-ink"
+              className="rounded-full px-2.5 py-2 text-[0.68rem] font-medium text-white/72 transition-colors hover:text-white 2xl:px-3"
             >
               Articles
             </a>
           </nav>
 
-          <div className="hidden shrink-0 lg:block">
+          <div className="hidden shrink-0 xl:block">
             <Magnetic>
               <a
                 href={BOOKING_URL}
@@ -130,7 +172,7 @@ export default function Header() {
                 rel="noopener noreferrer"
                 id="nav-cta"
                 onClick={() => bookCall("header_desktop")}
-                className="portfolio-lime-button px-5 py-3 text-[0.72rem]"
+                className="portfolio-lime-button px-4 py-3 text-[0.7rem] sm:px-5"
               >
                 Book a Call
                 <ArrowRight size={14} strokeWidth={1.8} />
@@ -146,54 +188,50 @@ export default function Header() {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? "mobile-navigation" : undefined}
-            className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-[#F2F3EF] text-ink transition-colors hover:bg-lime lg:hidden"
+            className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/[0.08] text-cream transition-colors hover:border-lime hover:bg-lime hover:text-ink xl:hidden"
           >
-            {menuOpen ? <X size={18} strokeWidth={1.8} /> : <span className="text-xl leading-none">☰</span>}
+            {menuOpen ? <X size={19} strokeWidth={1.8} /> : <Menu size={19} strokeWidth={1.8} />}
           </button>
         </div>
 
-        <AnimatePresence>
+        <AnimatePresence initial={false}>
           {menuOpen && (
-            <motion.nav
+            <PresenceAwareNav
               id="mobile-navigation"
               key="mobile-menu"
               aria-label="Mobile"
-              initial={reduce ? false : { opacity: 1, y: -8, clipPath: "inset(0 0 100% 0 round 24px)" }}
+              initial={reduce ? false : { opacity: 0, y: -8, clipPath: "inset(0 0 100% 0 round 24px)" }}
               animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0 0 round 24px)" }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, clipPath: "inset(0 0 100% 0 round 24px)" }}
-              transition={reduce ? { duration: 0 } : { duration: 0.34, ease: EASE_OUT }}
-              className="mt-2 overflow-hidden rounded-[24px] border border-black/[0.06] bg-white p-3 shadow-[0_20px_60px_-30px_rgba(28,28,28,0.3)] lg:hidden"
+              transition={reduce ? { duration: 0 } : { duration: 0.3, ease: EASE_OUT }}
+              className="site-mobile-nav pointer-events-auto mt-2 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-[24px] border p-3 shadow-[0_24px_64px_-32px_rgba(0,0,0,0.65)] xl:hidden"
             >
               <div className="flex flex-col">
                 {NAV.map((item, index) => (
-                  <motion.a
+                  <a
                     key={item.id}
                     href={`#${item.id}`}
                     id={`mobile-nav-item-${item.id}`}
                     aria-current={active === item.id ? "location" : undefined}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      go(item.id);
-                    }}
-                    initial={reduce ? false : { opacity: 1, x: -10, clipPath: "inset(0 100% 0 0)" }}
-                    animate={{ opacity: 1, x: 0, clipPath: "inset(0 0 0 0)" }}
-                    transition={reduce ? { duration: 0 } : { duration: 0.38, delay: index * 0.045, ease: EASE_OUT }}
-                    className="flex items-center justify-between rounded-2xl px-4 py-3 text-[1.02rem] font-semibold tracking-[-0.04em] text-ink hover:bg-[#F4F4F1]"
+                    onClick={(event) => navigateToSection(event, item.id)}
+                    className={`flex min-h-12 items-center justify-between rounded-2xl px-4 py-3 text-[0.96rem] font-semibold tracking-[-0.04em] transition-colors ${
+                      active === item.id ? "bg-lime text-ink" : "text-cream hover:bg-white/[0.08]"
+                    }`}
                   >
                     <span>{item.label}</span>
-                    <span className="text-[0.68rem] font-semibold tracking-[0.08em] text-muted-ink">
+                    <span className="text-[0.66rem] font-semibold tracking-[0.08em] opacity-60">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                  </motion.a>
+                  </a>
                 ))}
                 <a
                   href="/articles/"
                   id="mobile-nav-item-articles"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-between rounded-2xl px-4 py-3 text-[1.02rem] font-semibold tracking-[-0.04em] text-ink hover:bg-[#F4F4F1]"
+                  onClick={closeMenuAndRestoreFocus}
+                  className="flex min-h-12 items-center justify-between rounded-2xl px-4 py-3 text-[0.96rem] font-semibold tracking-[-0.04em] text-cream transition-colors hover:bg-white/[0.08]"
                 >
                   <span>Articles</span>
-                  <span className="text-[0.68rem] font-semibold tracking-[0.08em] text-muted-ink">
+                  <span className="text-[0.66rem] font-semibold tracking-[0.08em] opacity-60">
                     {String(NAV.length + 1).padStart(2, "0")}
                   </span>
                 </a>
@@ -204,41 +242,40 @@ export default function Header() {
                   id="mobile-nav-cta"
                   onClick={() => {
                     bookCall("header_mobile");
-                    setMenuOpen(false);
-                    menuToggleRef.current?.focus();
+                    closeMenuAndRestoreFocus();
                   }}
-                  className="portfolio-lime-button mt-3 justify-between px-5 py-4"
+                  className="portfolio-lime-button mt-3 min-h-12 justify-between px-5 py-3.5"
                 >
                   Book a Call
                   <ArrowRight size={16} />
                 </a>
               </div>
-            </motion.nav>
+            </PresenceAwareNav>
           )}
         </AnimatePresence>
 
         <nav
           id="no-js-mobile-navigation"
           aria-label="Page sections"
-          className="no-js-mobile-navigation pointer-events-auto mt-2 flex-col gap-1 rounded-[24px] border border-black/[0.06] bg-white p-3 shadow-[0_20px_60px_-30px_rgba(28,28,28,0.3)]"
+          className="no-js-mobile-navigation pointer-events-auto mt-2 max-h-[calc(100dvh-6.5rem)] flex-col gap-1 overflow-y-auto overscroll-contain rounded-[24px] border border-white/15 bg-[#132018] p-3 shadow-[0_24px_64px_-32px_rgba(0,0,0,0.65)]"
         >
           {NAV.map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
-              className="rounded-2xl px-4 py-3 text-[0.94rem] font-semibold text-ink"
+              className="min-h-12 rounded-2xl px-4 py-3 text-[0.94rem] font-semibold text-cream"
             >
               {item.label}
             </a>
           ))}
-          <a href="/articles/" className="rounded-2xl px-4 py-3 text-[0.94rem] font-semibold text-ink">
+          <a href="/articles/" className="min-h-12 rounded-2xl px-4 py-3 text-[0.94rem] font-semibold text-cream">
             Articles
           </a>
           <a
             href={BOOKING_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="portfolio-lime-button mt-2 justify-between px-5 py-4"
+            className="portfolio-lime-button mt-2 min-h-12 justify-between px-5 py-4"
           >
             Book a Call
             <ArrowRight size={16} />

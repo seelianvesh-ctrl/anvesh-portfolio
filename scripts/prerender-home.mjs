@@ -1,5 +1,5 @@
 import { createElement, StrictMode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
 import fs from "node:fs";
 import path from "node:path";
@@ -51,7 +51,9 @@ const vite = await createServer({
 
 try {
   const { default: App } = await vite.ssrLoadModule("/src/App.tsx");
-  const markup = renderToStaticMarkup(
+  // This markup is hydrated by the browser. Use renderToString rather than
+  // renderToStaticMarkup so adjacent text nodes retain React's separators.
+  const markup = renderToString(
     createElement(StrictMode, null, createElement(App)),
   );
   const builtHtml = fs.readFileSync(output, "utf8");
