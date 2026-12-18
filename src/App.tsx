@@ -1,11 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ReactLenis, type LenisRef } from "lenis/react";
+import type Lenis from "lenis";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
-import BrandStrip from "./components/BrandStrip";
 import About from "./components/About";
 import EntitySection from "./components/EntitySection";
-import Capabilities from "./components/Capabilities";
+import BrandStrip from "./components/BrandStrip";
 import SelectedWork from "./components/SelectedWork";
+import Capabilities from "./components/Capabilities";
 import OperatingSystem from "./components/OperatingSystem";
 import Services from "./components/Services";
 import Timeline from "./components/Timeline";
@@ -14,96 +16,94 @@ import GrowthNotes from "./components/GrowthNotes";
 import FAQ from "./components/FAQ";
 import Contact from "./components/Contact";
 import ResumeGateModal from "./components/ResumeGateModal";
+import CustomCursor from "./components/ui/CustomCursor";
 import ScrollProgress from "./components/ui/ScrollProgress";
 import ChapterRail from "./components/ui/ChapterRail";
+import { setLenis } from "./lib/motion";
 import { startScrollTracking } from "./lib/scroll";
 
-/** Chapters the header and the rail both track. */
-const CHAPTER_IDS = [
+const SECTION_IDS = [
+  "home",
+  "about",
   "work",
   "capabilities",
+  "operating-system",
   "services",
   "timeline",
   "credentials",
+  "growth-notes",
+  "faq",
   "contact",
 ];
 
 export default function App() {
-  // Open the resume gate when arriving via /?resume=gate (used by static article pages)
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("resume") === "gate") {
-      const timer = setTimeout(
-        () =>
-          (
-            window as unknown as { openResumeGate?: () => void }
-          ).openResumeGate?.(),
-        350,
-      );
-      window.history.replaceState({}, "", "/");
-      return () => clearTimeout(timer);
-    }
+    if (new URLSearchParams(window.location.search).get("resume") !== "gate") return;
+    const timer = window.setTimeout(() => {
+      (window as unknown as { openResumeGate?: () => void }).openResumeGate?.();
+    }, 350);
+    window.history.replaceState({}, "", "/");
+    return () => window.clearTimeout(timer);
   }, []);
 
-  // One scroll subscription for the header and chapter rail.
-  useEffect(() => startScrollTracking(CHAPTER_IDS), []);
+  useEffect(() => startScrollTracking(SECTION_IDS), []);
 
   return (
-    <div className="relative min-h-screen bg-cream font-body text-ink antialiased">
-      {/* High-fidelity tactile paper noise overlay */}
-      <div className="paper-grain" aria-hidden="true" />
-
-      <a href="#main" className="skip-link no-print">
-        Skip to content
-      </a>
-
+    <LenisRoot>
+      <a className="skip-link" href="#main">Skip to content</a>
       <ScrollProgress />
+      <CustomCursor />
       <Header />
-
-      <main id="main" className="relative z-10">
-        {/* 1. Hero banner with high-impact serif headline and key stats */}
+      <main id="main" tabIndex={-1}>
         <Hero />
-
-        {/* 2. Logo ribbon for brands with error protection */}
         <BrandStrip />
-
-        {/* 3. Strategic about / positioning copy */}
         <About />
-
-        {/* 3b. Explicit entity section for SEO/GEO clarity */}
         <EntitySection />
-
-        {/* 4. Core capabilities structured columns */}
-        <Capabilities />
-
-        {/* 5. Case ledger — every file stays in the document */}
         <SelectedWork />
-
-        {/* 6. Growth operating system 5-step numbered framework */}
+        <Capabilities />
         <OperatingSystem />
-
-        {/* 7. Strategic service offerings */}
         <Services />
-
-        {/* 8. Career history timeline */}
         <Timeline />
-
-        {/* 9. Professional education, certifications, and technical tools */}
         <Credentials />
-
-        {/* 10. Brief notes, observations, and advice on incrementality */}
         <GrowthNotes />
-
-        {/* 11. FAQ — answers remain mounted for crawlers and find-in-page */}
         <FAQ />
-
-        {/* 12. Contact CTAs & dark footer */}
         <Contact />
       </main>
-
       <ChapterRail />
-
-      {/* Resume Gate Modal */}
       <ResumeGateModal resumeUrl="/resume.pdf" />
-    </div>
+    </LenisRoot>
+  );
+}
+
+function LenisRoot({ children }: { children: React.ReactNode }) {
+  const [smoothScroll, setSmoothScroll] = useState(false);
+  const [ready, setReady] = useState(false);
+  const lenisRef = useRef<LenisRef | null>(null);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setSmoothScroll(!preference.matches);
+    update();
+    setReady(true);
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const instance = lenisRef.current?.lenis as Lenis | undefined;
+    setLenis(instance ?? null);
+    return () => setLenis(null);
+  }, [ready, smoothScroll]);
+
+  if (!ready || !smoothScroll) return <>{children}</>;
+
+  return (
+    <ReactLenis
+      root
+      ref={lenisRef}
+      options={{ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: true }}
+    >
+      {children}
+    </ReactLenis>
   );
 }

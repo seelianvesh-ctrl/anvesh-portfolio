@@ -1,7 +1,6 @@
-import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import SectionHeader from "./ui/SectionHeader";
-import { useActiveIndex, DUR, EASE_OUT } from "../lib/motion";
+import { DUR, EASE_OUT } from "../lib/motion";
 
 const STEPS = [
   {
@@ -36,125 +35,55 @@ const STEPS = [
   },
 ];
 
-/**
- * The growth blueprint, inverted.
- *
- * A dark band in the middle of the page gives the scroll some architecture: the
- * spine fills as you read, and the phase you are on comes forward while the
- * others hold back.
- */
 export default function OperatingSystem() {
   const reduce = useReducedMotion();
-  const listRef = useRef<HTMLOListElement>(null);
-  const { active, setRef } = useActiveIndex(STEPS.length, 0.42);
-
-  const { scrollYProgress } = useScroll({
-    target: listRef,
-    offset: ["start 0.72", "end 0.85"],
-  });
-  const spine = useSpring(scrollYProgress, {
-    stiffness: 110,
-    damping: 30,
-    restDelta: 0.001,
-  });
 
   return (
-    <section
-      id="operating-system"
-      className="dark-band relative overflow-hidden bg-deep-charcoal"
-    >
-      <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-10 md:py-28 lg:px-14">
-        <div className="grid gap-14 lg:grid-cols-12 lg:gap-x-14">
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-32">
-              <SectionHeader
-                folio="05"
-                eyebrow="Operating System"
-                title="The Growth Blueprint"
-                intro="I implement a five-phase logical protocol to identify bottlenecked conversion paths, eliminate redundant ad expenditures, and conduct attribution clean-up and incrementality testing."
-                layout="stacked"
-                tone="dark"
-              />
-            </div>
-          </div>
+    <section id="operating-system" className="border-t border-hairline bg-[#F2F3EF]">
+      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
+        <SectionHeader
+          folio="05"
+          eyebrow="Operating System"
+          title="The Growth Blueprint"
+          intro="I implement a five-phase logical protocol to identify bottlenecked conversion paths, eliminate redundant ad expenditures, and conduct attribution clean-up and incrementality testing."
+        />
 
-          <div className="relative lg:col-span-8">
-            {/* spine */}
-            <div
-              aria-hidden="true"
-              className="absolute left-0 top-0 hidden h-full w-px bg-hairline-dark lg:block"
-            >
-              <motion.span
-                className="absolute inset-0 origin-top bg-gradient-to-b from-ember to-terracotta"
-                style={{ scaleY: reduce ? 1 : spine }}
-              />
-            </div>
+        <div className="relative mt-12 xl:mt-14">
+          <motion.span
+            aria-hidden="true"
+            className="process-connector absolute left-[9%] right-[9%] top-[27px] hidden h-px origin-left bg-ink/15 xl:block"
+            initial={reduce ? false : { scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, margin: "-10% 0px" }}
+            transition={reduce ? { duration: 0 } : { duration: 1.1, ease: EASE_OUT }}
+          />
 
-            <ol ref={listRef} className="lg:pl-14">
-              {STEPS.map((step, index) => {
-                const isActive = active === index;
-                return (
-                  <motion.li
-                    key={step.number}
-                    ref={setRef(index)}
-                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-10% 0px -10% 0px" }}
-                    transition={{
-                      duration: DUR.base,
-                      ease: EASE_OUT,
-                      delay: Math.min(index * 0.04, 0.16),
-                    }}
-                    className="relative grid grid-cols-[3.25rem_1fr] gap-5 border-b border-hairline-dark py-8 last:border-b-0 md:grid-cols-[4rem_1fr] md:gap-8 md:py-9"
-                  >
-                    {/* node on the spine */}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute -left-[3.5rem] top-[2.6rem] hidden h-2 w-2 -translate-x-1/2 rotate-45 transition-all duration-500 lg:block ${
-                        isActive
-                          ? "scale-125 bg-ember"
-                          : "scale-100 bg-hairline-dark"
-                      }`}
-                    />
-
-                    <motion.span
-                      className="font-serif text-[2.1rem] leading-none tnum md:text-[2.6rem]"
-                      animate={{
-                        color: isActive ? "#D98B62" : "rgba(247,243,236,0.22)",
-                      }}
-                      transition={
-                        reduce ? { duration: 0 } : { duration: 0.5, ease: EASE_OUT }
-                      }
-                    >
-                      {step.number}
-                    </motion.span>
-
-                    <div>
-                      <motion.h3
-                        className="font-serif text-[1.2rem] font-medium leading-snug md:text-[1.5rem]"
-                        animate={{
-                          color: isActive
-                            ? "#F7F3EC"
-                            : "rgba(247,243,236,0.72)",
-                        }}
-                        transition={
-                          reduce
-                            ? { duration: 0 }
-                            : { duration: 0.5, ease: EASE_OUT }
-                        }
-                      >
-                        {step.title}
-                      </motion.h3>
-                      {/* Body copy keeps a constant, readable tone. */}
-                      <p className="mt-3 max-w-[46rem] font-body text-[0.97rem] leading-relaxed text-[#E2D9CC] md:text-[1.03rem]">
-                        {step.description}
-                      </p>
-                    </div>
-                  </motion.li>
-                );
-              })}
-            </ol>
-          </div>
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {STEPS.map((step, index) => (
+              <motion.li
+                key={step.number}
+                initial={reduce ? false : { y: 18, clipPath: "inset(0 0 100% 0 round 18px)" }}
+                whileInView={{ y: 0, clipPath: "inset(0 0 0 0 round 18px)" }}
+                viewport={{ once: true, margin: "-6% 0px -8% 0px" }}
+                transition={reduce ? { duration: 0 } : { duration: DUR.base, ease: EASE_OUT, delay: index * 0.055 }}
+                className="portfolio-card relative z-[1] flex min-h-[260px] flex-col p-5 sm:p-6"
+              >
+                <div className="mb-7 flex items-center gap-3">
+                  <span className="grid h-10 w-10 place-items-center rounded-full border border-black/[0.08] bg-white text-[0.72rem] font-semibold text-ink tnum">
+                    {step.number}
+                  </span>
+                  <span className="h-px flex-1 bg-hairline xl:hidden" />
+                  <span className="hidden h-2.5 w-2.5 rounded-full bg-lime ring-1 ring-ink/15 xl:block" aria-hidden="true" />
+                </div>
+                <h3 className="text-[1.04rem] font-semibold leading-snug tracking-[-0.045em] text-ink sm:text-[1.12rem]">
+                  {step.title}
+                </h3>
+                <p className="mt-3 text-[0.82rem] leading-relaxed text-muted-ink">
+                  {step.description}
+                </p>
+              </motion.li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

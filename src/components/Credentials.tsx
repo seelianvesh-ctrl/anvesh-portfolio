@@ -42,15 +42,15 @@ const TECHNICAL_STACK = [
 ];
 
 /**
- * Education, certifications and tooling set as three reference columns —
- * quoted like a bibliography rather than badged like a product page.
+ * Education, certifications and tooling remain grouped into three clear cards,
+ * with the complete credential copy kept as real HTML.
  */
 export default function Credentials() {
   const { container, item } = useStagger(0.05);
 
   return (
     <section id="credentials" className="border-t border-hairline">
-      <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-10 md:py-28 lg:px-14">
+      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
         <SectionHeader
           folio="08"
           eyebrow="Credentials"
@@ -63,9 +63,9 @@ export default function Credentials() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-8% 0px -12% 0px" }}
-          className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-x-14"
+          className="mt-11 grid gap-4 lg:grid-cols-3"
         >
-          <motion.div variants={item} className="lg:col-span-4">
+          <motion.div variants={item} className="portfolio-card p-5 sm:p-6">
             <p className="eyebrow border-b border-hairline pb-3">
               Academic Background
             </p>
@@ -88,7 +88,7 @@ export default function Credentials() {
 
           <motion.div
             variants={item}
-            className="lg:col-span-4 lg:border-l lg:border-hairline lg:pl-14"
+            className="portfolio-card p-5 sm:p-6"
           >
             <p className="eyebrow border-b border-hairline pb-3">
               Certifications
@@ -107,7 +107,7 @@ export default function Credentials() {
 
           <motion.div
             variants={item}
-            className="lg:col-span-4 lg:border-l lg:border-hairline lg:pl-14"
+            className="portfolio-card p-5 sm:p-6"
           >
             <p className="eyebrow border-b border-hairline pb-3">
               Technical Stack &amp; Tooling
@@ -116,7 +116,7 @@ export default function Credentials() {
               {TECHNICAL_STACK.map((tool) => (
                 <span
                   key={tool}
-                  className="border border-hairline px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-ink transition-colors duration-300 hover:border-terracotta hover:text-terracotta"
+                  className="rounded-full border border-black/[0.06] bg-[#F7F8F4] px-3 py-1.5 text-[0.7rem] font-medium text-muted-ink transition-colors duration-200 hover:border-lime hover:bg-lime hover:text-ink"
                 >
                   {tool}
                 </span>

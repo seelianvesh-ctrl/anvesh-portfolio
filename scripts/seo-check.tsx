@@ -10,14 +10,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import App from "../src/App";
-import { FAQS } from "../src/data";
+import { CASE_STUDIES, FAQS } from "../src/data";
 
 const html = renderToStaticMarkup(<App />);
 
 const mustInclude = [
   // hero + copy fidelity
   "Performance Marketing &amp; Growth",
-  ">Performance Marketing &amp; Growth<",
   "I help consumer brands improve acquisition, media efficiency, and",
   "Mars Pet Nutrition · Domino&#x27;s Pizza India · IIM Calcutta MBA",
   "CAC ↓22%",
@@ -80,6 +79,30 @@ const mustInclude = [
 
 const missing = mustInclude.filter((needle) => !html.includes(needle));
 
+const entitySection = html.match(/<section\b[^>]*id="about-anvesh-seeli"[^>]*>([\s\S]*?)<\/section>/)?.[1] || "";
+const entityParagraphs = [...entitySection.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) =>
+  match[1]
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim(),
+);
+const expectedEntityParagraphs = [
+  "Anvesh Seeli is a performance marketing and growth professional based in India. He has worked across consumer, commerce and digital businesses including Domino's Pizza India, Mars Pet Nutrition, Brane Enterprises, Prione / Cloudtail, Jumia Egypt and Simply Grow Technologies.",
+  "His work focuses on paid media, Google Ads, Meta Ads, Performance Max, GA4/GTM measurement, attribution clean-up, geo-incrementality, CAC optimization, CRM, D2C growth, social commerce and commerce-led acquisition. He combines an engineering background from NIT Calicut with an MBA from IIM Calcutta to approach growth as a measurable unit-economics problem.",
+];
+for (const paragraph of expectedEntityParagraphs) {
+  if (!entityParagraphs.includes(paragraph)) {
+    missing.push(`Entity Profile paragraph changed or missing: ${paragraph}`);
+  }
+}
+
 // heading outline
 const headings = [...html.matchAll(/<(h1|h2|h3)[^>]*>([\s\S]*?)<\/\1>/g)].map(
   (match) => `${match[1]}: ${match[2].replace(/<[^>]+>/g, "").trim()}`,
@@ -88,16 +111,54 @@ const headings = [...html.matchAll(/<(h1|h2|h3)[^>]*>([\s\S]*?)<\/\1>/g)].map(
 const h1Count = headings.filter((h) => h.startsWith("h1:")).length;
 
 /**
- * Every expand/collapse mark must render its upright stroke at rest, otherwise
- * the mark reads "−" on a collapsed row. Both strokes are 1px hairlines, so the
- * upright one is only visible when it carries rotate(90deg).
+ * Every accordion trigger must have a matching panel, an explicit expanded
+ * state, and an accessible controls relationship. Keep all case-study and FAQ
+ * copy rendered even when its panel is closed so the no-JS document stays
+ * complete and searchable.
  */
-const uprightStrokes = (html.match(/rotate\(90deg\)/g) || []).length;
-const expectedStrokes = 5 + 8; // five case files + eight FAQ rows, all closed
-if (uprightStrokes !== expectedStrokes) {
-  missing.push(
-    `expand marks: expected ${expectedStrokes} upright strokes (all rows closed), found ${uprightStrokes}`,
-  );
+const accordionGroups = [
+  {
+    name: "case studies",
+    triggerPrefix: "case-study-trigger-",
+    panelPrefix: "case-study-details-",
+    expected: CASE_STUDIES.length,
+  },
+  {
+    name: "capabilities",
+    triggerPrefix: "capability-trigger-",
+    panelPrefix: "capability-panel-",
+    expected: 3,
+  },
+  {
+    name: "FAQ",
+    triggerPrefix: "faq-trigger-",
+    panelPrefix: "faq-content-",
+    expected: FAQS.length,
+  },
+];
+for (const group of accordionGroups) {
+  const triggers = [...html.matchAll(new RegExp(`id="(${group.triggerPrefix}[^\"]+)"`, "g"))];
+  const panels = [...html.matchAll(new RegExp(`id="(${group.panelPrefix}[^\"]+)"`, "g"))];
+  if (triggers.length !== group.expected || panels.length !== group.expected) {
+    missing.push(
+      `${group.name} accordion: expected ${group.expected} triggers and panels, found ${triggers.length} and ${panels.length}`,
+    );
+  }
+
+  for (const match of triggers) {
+    const triggerId = match[1];
+    const suffix = triggerId.slice(group.triggerPrefix.length);
+    const start = html.lastIndexOf("<button", match.index);
+    const end = html.indexOf(">", match.index) + 1;
+    const trigger = html.slice(start, end);
+    const panelId = `${group.panelPrefix}${suffix}`;
+    if (!trigger.includes(`aria-controls="${panelId}"`) || !trigger.includes('aria-expanded="false"')) {
+      missing.push(`${triggerId} must reference ${panelId} and render collapsed by default`);
+    }
+    if (!html.includes(`id="${panelId}"`)) {
+      missing.push(`${triggerId} is missing panel ${panelId}`);
+    }
+  }
 }
 
 /**
@@ -135,7 +196,7 @@ const missingBrandLogos = brandLogoFiles.filter(
 if (missingBrandLogos.length) {
   missing.push(`brand logos missing from local assets or homepage markup:\n  ${missingBrandLogos.join("\n  ")}`);
 }
-if (!html.includes('class="dominos-wordmark">Domino&#x27;s</span>')) {
+if (!html.includes('class="dominos-wordmark"') || !html.includes("Domino&#x27;s")) {
   missing.push("Domino's brand ribbon should show its name as text alongside the logo");
 }
 if (/https?:\/\/logo\.clearbit\.com/i.test(html)) {

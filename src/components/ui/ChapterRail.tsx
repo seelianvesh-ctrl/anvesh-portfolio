@@ -29,6 +29,8 @@ export default function ChapterRail() {
   return (
     <nav
       aria-label="Page sections"
+      aria-hidden={!visible}
+      inert={!visible}
       className={`fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-3 transition-opacity duration-700 xl:flex no-print ${
         visible ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
@@ -48,8 +50,8 @@ export default function ChapterRail() {
             <motion.span
               className={`block h-px ${
                 isActive
-                  ? "bg-terracotta"
-                  : "bg-muted-ink/35 group-hover:bg-muted-ink/70"
+                  ? "bg-lime"
+                  : "bg-muted-ink/35 group-hover:bg-muted-ink/70 group-focus-visible:bg-ink"
               }`}
               animate={{ width: isActive ? 26 : 12 }}
               transition={
@@ -59,7 +61,7 @@ export default function ChapterRail() {
 
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute right-8 top-1/2 -translate-y-1/2 whitespace-nowrap border border-hairline bg-paper px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 translate-x-1`}
+              className="pointer-events-none absolute right-8 top-1/2 translate-x-1 -translate-y-1/2 whitespace-nowrap border border-hairline bg-paper px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
             >
               {chapter.label}
             </span>

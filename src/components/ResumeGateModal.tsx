@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 const BLOCKED_DOMAINS = [
   'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com',
@@ -25,6 +25,11 @@ export default function ResumeGateModal({ resumeUrl = '/resume.pdf', onSuccess }
   const [purpose, setPurpose] = useState('');
   const [callback, setCallback] = useState(false);
   const [phone, setPhone] = useState('');
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const previousOverflowRef = useRef('');
 
   const isPersonalEmail = (email: string) => {
     const domain = email.split('@')[1]?.toLowerCase();
@@ -34,20 +39,73 @@ export default function ResumeGateModal({ resumeUrl = '/resume.pdf', onSuccess }
     return false;
   };
 
-  useEffect(() => {
-    (window as any).openResumeGate = () => {
-      setIsOpen(true);
-      document.body.style.overflow = 'hidden';
-    };
-    return () => { delete (window as any).openResumeGate; };
+  const openModal = useCallback(() => {
+    returnFocusRef.current = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    previousOverflowRef.current = document.body.style.overflow;
+    setIsOpen(true);
+    document.body.style.overflow = 'hidden';
   }, []);
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setIsOpen(false);
     setIsSuccess(false);
     setEmailError('');
-    document.body.style.overflow = '';
-  };
+    document.body.style.overflow = previousOverflowRef.current;
+    window.requestAnimationFrame(() => returnFocusRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    (window as any).openResumeGate = openModal;
+    return () => {
+      delete (window as any).openResumeGate;
+      document.body.style.overflow = previousOverflowRef.current;
+    };
+  }, [openModal]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    closeButtonRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const activeIndex = Array.from(focusable).indexOf(document.activeElement as HTMLElement);
+      if (activeIndex < 0) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && activeIndex === 0) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && activeIndex === focusable.length - 1) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, closeModal]);
+
+  useEffect(() => {
+    if (isOpen && isSuccess) successRef.current?.focus();
+  }, [isOpen, isSuccess]);
 
   const handleEmailBlur = () => {
     if (email && isPersonalEmail(email)) setEmailError('Please use your work email address');
@@ -81,20 +139,23 @@ export default function ResumeGateModal({ resumeUrl = '/resume.pdf', onSuccess }
 
   if (!isOpen) return null;
 
-  const inputCls = "w-full border border-hairline bg-paper px-3.5 py-3 font-body text-[0.92rem] text-ink placeholder:text-[#8d8071] transition-colors duration-200 focus:border-terracotta focus:outline-none";
+  const inputCls = "w-full border border-hairline bg-paper px-3.5 py-3 font-body text-[0.92rem] text-ink placeholder:text-[#777873] transition-colors duration-200 focus:border-terracotta focus:outline-none";
   const labelCls = "mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-ink";
 
   return (
     <div
       className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto p-4 py-10"
-      style={{ background: 'rgba(31,27,23,0.6)', backdropFilter: 'blur(6px)' }}
+      style={{ background: 'rgba(28,28,28,0.66)', backdropFilter: 'blur(6px)' }}
       onClick={(e) => e.target === e.currentTarget && closeModal()}
       role="dialog"
       aria-modal="true"
-      aria-label="Get My Resume"
+      aria-labelledby="resume-modal-heading"
+      aria-describedby="resume-modal-description"
     >
-      <div className="relative w-full max-w-md border border-hairline bg-cream px-7 py-8 md:px-9" style={{ boxShadow: '0 30px 70px rgba(31,27,23,0.3)' }}>
+      <div ref={dialogRef} className="relative w-full max-w-md border border-hairline bg-cream px-7 py-8 md:px-9" style={{ boxShadow: '0 30px 70px rgba(28,28,28,0.3)' }}>
         <button
+          type="button"
+          ref={closeButtonRef}
           onClick={closeModal}
           aria-label="Close"
           className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center text-muted-ink transition-colors hover:text-ink"
@@ -103,27 +164,27 @@ export default function ResumeGateModal({ resumeUrl = '/resume.pdf', onSuccess }
         </button>
 
         {isSuccess ? (
-          <div className="py-6 text-center">
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center border border-hairline" style={{ background: 'rgba(178,74,46,0.08)' }}>
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B24A2E" strokeWidth="1.25"><polyline points="20,6 9,17 4,12"/></svg>
+          <div ref={successRef} tabIndex={-1} aria-live="polite" className="py-6 text-center">
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-hairline bg-lime/25">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1C1C1C" strokeWidth="1.8"><polyline points="20,6 9,17 4,12"/></svg>
             </div>
-            <h3 className="font-serif text-2xl font-medium text-ink mb-2">You&apos;re all set!</h3>
+            <h3 className="font-serif mb-2 text-2xl font-semibold text-ink">You&apos;re all set!</h3>
             <p className="font-body text-[0.95rem] text-muted-ink mb-7">Your resume is downloading now.</p>
-            <button onClick={closeModal} className="bg-ink px-6 py-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-cream transition-colors hover:bg-terracotta cursor-pointer">Close</button>
+            <button type="button" onClick={closeModal} className="cursor-pointer rounded-full bg-ink px-6 py-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-cream transition-colors hover:bg-[#333430]">Close</button>
           </div>
         ) : (
           <>
             <div className="mb-7 border-b border-hairline pb-6">
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-terracotta">Resume</p>
-              <h2 className="mt-3 font-serif text-[1.7rem] font-medium leading-tight text-ink">Get My Resume</h2>
-              <p className="mt-2 font-body text-[0.92rem] text-muted-ink">Share your details to access the full resume</p>
+              <h2 id="resume-modal-heading" className="mt-3 font-serif text-[1.7rem] font-semibold leading-tight text-ink">Get My Resume</h2>
+              <p id="resume-modal-description" className="mt-2 font-body text-[0.92rem] text-muted-ink">Share your details to access the full resume</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className={labelCls} htmlFor="resume-gate-email">Work Email <span className="text-terracotta">*</span></label>
-                <input id="resume-gate-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }} onBlur={handleEmailBlur} placeholder="you@company.com" required className={inputCls} style={{ borderColor: emailError ? '#B24A2E' : undefined }}/>
-                {emailError && <p className="mt-1.5 font-body text-xs text-terracotta">{emailError}</p>}
+                <input id="resume-gate-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setEmailError(''); }} onBlur={handleEmailBlur} placeholder="you@company.com" required aria-invalid={Boolean(emailError)} aria-describedby={emailError ? "resume-gate-email-error" : undefined} className={inputCls} style={{ borderColor: emailError ? '#9b2c2c' : undefined }}/>
+                {emailError && <p id="resume-gate-email-error" role="alert" className="mt-1.5 text-xs font-medium text-[#9b2c2c]">{emailError}</p>}
               </div>
               <div>
                 <label className={labelCls} htmlFor="resume-gate-company">Company <span className="text-terracotta">*</span></label>
@@ -161,12 +222,12 @@ export default function ResumeGateModal({ resumeUrl = '/resume.pdf', onSuccess }
               </div>
               <div>
                 <label className="flex cursor-pointer items-center gap-3">
-                  <input type="checkbox" checked={callback} onChange={(e) => setCallback(e.target.checked)} className="sr-only"/>
+                  <input type="checkbox" checked={callback} onChange={(e) => setCallback(e.target.checked)} className="peer sr-only"/>
                   <span
-                    className="flex h-[18px] w-[18px] items-center justify-center border transition-colors duration-200"
-                    style={{ borderColor: callback ? '#B24A2E' : '#C9BCA8', background: callback ? '#B24A2E' : 'transparent' }}
+                    className="flex h-[18px] w-[18px] items-center justify-center rounded-sm border transition-colors duration-200 peer-focus-visible:outline-2 peer-focus-visible:outline-ink peer-focus-visible:outline-offset-2"
+                    style={{ borderColor: callback ? '#1C1C1C' : '#C9BCA8', background: callback ? '#E7FF25' : 'transparent' }}
                   >
-                    {callback && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#F7F3EC" strokeWidth="3"><polyline points="20,6 9,17 4,12"/></svg>}
+                    {callback && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#1C1C1C" strokeWidth="3"><polyline points="20,6 9,17 4,12"/></svg>}
                   </span>
                   <span className="font-body text-[0.9rem] text-muted-ink">I&apos;d like a callback to discuss further</span>
                 </label>
@@ -180,7 +241,7 @@ export default function ResumeGateModal({ resumeUrl = '/resume.pdf', onSuccess }
               <button
                 type="submit"
                 disabled={isLoading}
-                className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 bg-terracotta py-3.5 font-mono text-[11px] uppercase tracking-[0.16em] text-cream transition-colors duration-300 hover:bg-[#a8431f] disabled:cursor-wait disabled:opacity-70"
+                className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-lime py-3.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors duration-200 hover:bg-[#d6ee14] disabled:cursor-wait disabled:opacity-70"
               >
                 {isLoading ? (
                   <>

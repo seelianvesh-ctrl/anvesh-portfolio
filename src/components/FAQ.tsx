@@ -17,7 +17,7 @@ export default function FAQ() {
 
   return (
     <section id="faq" className="border-t border-hairline">
-      <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-10 md:py-28 lg:px-14">
+      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-14">
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-32">
@@ -33,7 +33,7 @@ export default function FAQ() {
 
           <div
             id="faq-accordions-list"
-            className="border-t border-hairline lg:col-span-8"
+            className="flex flex-col gap-3 lg:col-span-8"
           >
             {FAQS.map((faq, index) => (
               <Row
@@ -73,16 +73,17 @@ function Row({
   const reduce = useReducedMotion();
 
   return (
-    <motion.div
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
+    <motion.article
+      data-cursor="view"
+      initial={reduce ? false : { y: 12, clipPath: "inset(0 0 100% 0 round 18px)" }}
+      whileInView={{ y: 0, clipPath: "inset(0 0 0 0 round 18px)" }}
       viewport={{ once: true, margin: "-6% 0px -10% 0px" }}
-      transition={{
-        duration: 0.5,
+      transition={reduce ? { duration: 0 } : {
+        duration: 0.58,
         ease: EASE_OUT,
         delay: Math.min(index * 0.03, 0.12),
       }}
-      className="group border-b border-hairline"
+      className="portfolio-card group overflow-hidden"
     >
       <button
         type="button"
@@ -90,7 +91,7 @@ function Row({
         aria-expanded={isOpen}
         aria-controls={`faq-content-${id}`}
         onClick={onToggle}
-        className="flex w-full cursor-pointer items-start justify-between gap-6 py-6 text-left"
+        className="flex w-full cursor-pointer items-start justify-between gap-4 px-5 py-5 text-left sm:px-6 sm:py-6"
       >
         <span className="flex items-baseline gap-4 md:gap-6">
           <span
@@ -101,7 +102,7 @@ function Row({
             {String(index + 1).padStart(2, "0")}
           </span>
           <span
-            className={`font-serif text-[1.08rem] font-medium leading-snug transition-colors duration-300 md:text-[1.22rem] ${
+            className={`text-[0.96rem] font-semibold leading-snug tracking-[-0.035em] transition-colors duration-300 sm:text-[1.08rem] ${
               isOpen ? "text-terracotta" : "text-ink group-hover:text-terracotta"
             }`}
           >
@@ -123,13 +124,13 @@ function Row({
                 opacity: { duration: isOpen ? 0.36 : 0.18 },
               }
         }
-        className="overflow-hidden"
+        className="portfolio-collapse-panel overflow-hidden"
         aria-hidden={!isOpen}
       >
-        <p className="max-w-[46rem] pb-7 pl-8 font-body text-[0.98rem] leading-relaxed text-muted-ink md:pl-12">
+        <p className="max-w-[46rem] px-5 pb-6 text-[0.88rem] leading-relaxed text-muted-ink sm:px-6 sm:text-[0.94rem]">
           {answer}
         </p>
       </motion.div>
-    </motion.div>
+    </motion.article>
   );
 }

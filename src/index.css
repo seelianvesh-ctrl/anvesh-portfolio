@@ -1,54 +1,54 @@
 @import "tailwindcss";
 
-/* ---------------------------------------------------------------------------
-   Design tokens
-   Warm paper palette, kept in step with the static article pages so the
-   homepage and /articles/ read as one publication.
---------------------------------------------------------------------------- */
+/* Portfolio visual system: clean paper, charcoal, and a single lime accent. */
 @theme {
-  --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-body: "Newsreader", Georgia, serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
-    "Liberation Mono", monospace;
+  --font-serif: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
 
-  --color-cream: #f7f3ec;
-  --color-paper: #fffdf8;
-  --color-band: #f1ebe1;
-  --color-ink: #1f1b17;
-  --color-ink-soft: #332c25;
-  --color-muted-ink: #5c5248;
-  --color-terracotta: #b24a2e;
-  --color-ember: #d98b62;
-  --color-deep-charcoal: #25201b;
-  --color-hairline: #e2d9cc;
-  --color-hairline-dark: #3a322a;
+  --color-cream: #f9f9f9;
+  --color-paper: #ffffff;
+  --color-band: #f2f3ef;
+  --color-ink: #1c1c1c;
+  --color-ink-soft: #30312e;
+  --color-muted-ink: #62635f;
+  --color-terracotta: #1c1c1c;
+  --color-ember: #e7ff25;
+  --color-lime: #e7ff25;
+  --color-deep-charcoal: #1c1c1c;
+  --color-hairline: #e5e6e2;
+  --color-hairline-dark: #41423e;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-quart: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* ---------------------------------------------------------------------------
-   Base
---------------------------------------------------------------------------- */
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem;
-  background-color: #f7f3ec;
-  color: #1f1b17;
-  font-family: "Newsreader", Georgia, serif;
-  font-size: 18px;
-  line-height: 1.62;
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: 7rem;
+  background: #f9f9f9;
+  color: #1c1c1c;
+  font-family: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.55;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
+  min-width: 320px;
   margin: 0;
-  padding: 0;
-  background-color: #f7f3ec;
-  color: #1f1b17;
+  background: #f9f9f9;
+  color: #1c1c1c;
   overflow-x: hidden;
 }
 
@@ -58,9 +58,9 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Fraunces", "Iowan Old Style", Georgia, serif;
+  font-family: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
   font-optical-sizing: auto;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.055em;
   text-wrap: balance;
 }
 
@@ -75,249 +75,260 @@ video {
   max-width: 100%;
 }
 
-::selection {
-  background: rgba(178, 74, 46, 0.18);
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:focus-visible,
 a:focus-visible,
 [tabindex]:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 2px solid #b24a2e;
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #1c1c1c;
   outline-offset: 3px;
-  border-radius: 2px;
+  box-shadow: 0 0 0 5px #e7ff25;
 }
 
-/* ---------------------------------------------------------------------------
-   Typographic primitives
---------------------------------------------------------------------------- */
+::selection {
+  color: #1c1c1c;
+  background: #e7ff25;
+}
+
 @layer components {
-  /* Small caps-ish label used above section titles. */
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.2em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #62635f;
+    font-family: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: 0.13em;
+    line-height: 1.3;
     text-transform: uppercase;
-    color: #5c5248;
   }
 
-  /* Live, bold lettering pairs with the Domino's mark without baking in text. */
-  .dominos-wordmark {
-    color: #006491;
-    font-family: "Arial Rounded MT Bold", "Arial Black", Arial, sans-serif;
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: -0.06em;
-    line-height: 1;
-    white-space: nowrap;
+  .eyebrow::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: #e7ff25;
+    content: "";
+    flex: 0 0 auto;
   }
 
-  /* Monospace folio numeral that sits in the page margin. */
   .folio {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.1em;
+    color: #62635f;
+    font-family: "Inter", "Geist", ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     font-variant-numeric: tabular-nums;
-    color: #b24a2e;
   }
 
   .display-1 {
-    font-size: clamp(2.6rem, 7.4vw, 5.4rem);
-    line-height: 0.97;
-    letter-spacing: -0.035em;
-    font-weight: 500;
+    font-size: clamp(3rem, 8vw, 7.35rem);
+    font-weight: 650;
+    line-height: 0.92;
+    letter-spacing: -0.085em;
   }
 
   .display-2 {
-    font-size: clamp(1.85rem, 3.9vw, 3rem);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-    font-weight: 500;
+    font-size: clamp(2.4rem, 5.8vw, 5rem);
+    font-weight: 620;
+    line-height: 0.97;
+    letter-spacing: -0.075em;
   }
 
   .display-3 {
-    font-size: clamp(1.3rem, 2.1vw, 1.75rem);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    font-weight: 500;
+    font-size: clamp(1.65rem, 3vw, 2.7rem);
+    font-weight: 610;
+    line-height: 1.08;
+    letter-spacing: -0.06em;
   }
 
-  /* Numbers that must not jitter while they animate or update. */
+  .lede {
+    color: #555651;
+    font-size: clamp(1rem, 1.25vw, 1.12rem);
+    line-height: 1.6;
+  }
+
   .tnum {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
   }
 
-  .lede {
-    font-size: clamp(1.05rem, 1.5vw, 1.3rem);
-    line-height: 1.6;
-    color: #5c5248;
+  .portfolio-card {
+    border: 1px solid #e5e6e2;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 16px 44px -34px rgb(28 28 28 / 22%);
   }
 
-  /* Inline links in running text. */
-  .link {
-    text-decoration-line: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.28em;
-    text-decoration-color: rgba(178, 74, 46, 0.4);
-    transition: text-decoration-color 200ms var(--ease-out-quint);
-  }
-  .link:hover {
-    text-decoration-color: #b24a2e;
+  .portfolio-pill {
+    border-radius: 999px;
   }
 
-  /* Left hairline used to dock a pull quote or data note. */
-  .dock {
-    border-left: 1px solid #e2d9cc;
-    padding-left: 1.25rem;
+  .portfolio-lime-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    border: 1px solid #e7ff25;
+    border-radius: 999px;
+    background: #e7ff25;
+    color: #1c1c1c;
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    transition: transform 260ms var(--ease-out-quint), box-shadow 260ms var(--ease-out-quint), background-color 260ms ease;
   }
 
-  .hairline {
-    border-color: #e2d9cc;
+  .portfolio-lime-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -16px rgb(28 28 28 / 55%);
+  }
+
+  .portfolio-dark-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    border: 1px solid #1c1c1c;
+    border-radius: 999px;
+    background: #1c1c1c;
+    color: #f9f9f9;
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: transform 260ms var(--ease-out-quint), background-color 260ms ease;
+  }
+
+  .portfolio-dark-button:hover {
+    transform: translateY(-2px);
+    background: #333430;
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Texture
---------------------------------------------------------------------------- */
-/* Low-opacity tactile paper grain. Purely decorative. */
-.paper-grain {
+/* Skip navigation remains visible to keyboard users. */
+.skip-link {
   position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.04;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  z-index: 120;
+  top: 0.75rem;
+  left: 0.75rem;
+  transform: translateY(-160%);
+  border-radius: 999px;
+  background: #1c1c1c;
+  padding: 0.7rem 1rem;
+  color: #f9f9f9;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: transform 200ms var(--ease-out-quint);
 }
 
-/* Soft top light inside dark bands, so ink sections do not read as flat black. */
-.dark-band {
-  background-image: radial-gradient(
-    120% 90% at 12% 0%,
-    rgba(217, 139, 98, 0.09) 0%,
-    rgba(37, 32, 27, 0) 55%
-  );
+.skip-link:focus {
+  transform: translateY(0);
 }
 
-/* ---------------------------------------------------------------------------
-   Marquee (brand ticker) — GPU-composited, pauses on hover/focus
---------------------------------------------------------------------------- */
-.marquee {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    #000 7rem,
-    #000 calc(100% - 7rem),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    #000 7rem,
-    #000 calc(100% - 7rem),
-    transparent 100%
-  );
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-x var(--marquee-duration, 46s) linear infinite;
-}
-
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes marquee-x {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Small motions
---------------------------------------------------------------------------- */
-/* Hero scroll cue. */
-@keyframes cue-draw {
-  0% {
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-  45% {
-    transform: scaleY(1);
-    transform-origin: top;
-  }
-  55% {
-    transform: scaleY(1);
-    transform-origin: bottom;
-  }
-  100% {
-    transform: scaleY(0);
-    transform-origin: bottom;
-  }
-}
-
-.cue-line {
-  animation: cue-draw 2.6s var(--ease-in-out-quart) infinite;
-}
-
-/* Row fill that sweeps in from the left on hover (contact + nav rows). */
-.fill-row {
-  position: relative;
-  isolation: isolate;
-}
-.fill-row::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: #b24a2e;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 420ms var(--ease-out-quint);
-}
-.fill-row:hover::before,
-.fill-row:focus-visible::before {
-  transform: scaleX(1);
-}
-
-.no-scrollbar::-webkit-scrollbar {
+.no-js-mobile-navigation {
   display: none;
 }
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+
+@media (max-width: 1023px) {
+  html.no-js .no-js-mobile-navigation {
+    display: flex;
+  }
+
+  html.no-js #mobile-menu-toggle {
+    display: none;
+  }
 }
 
-.skip-link {
+/* Clean, very subtle ambient light; no grain texture or raster effects. */
+.portfolio-hero-glow {
+  background:
+    radial-gradient(ellipse at 72% 25%, rgb(231 255 37 / 19%) 0, transparent 31%),
+    radial-gradient(ellipse at 8% 88%, rgb(231 255 37 / 10%) 0, transparent 27%);
+}
+
+.portfolio-pointer-glow {
+  background: radial-gradient(
+    320px circle at var(--hero-pointer-x, 70%) var(--hero-pointer-y, 34%),
+    rgb(231 255 37 / 22%),
+    transparent 72%
+  );
+  opacity: 0.75;
+  transition: opacity 350ms ease;
+}
+
+.highlight-marker {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  isolation: isolate;
+  padding-inline: 0.08em;
+  white-space: nowrap;
+}
+
+.highlight-marker-dark {
+  color: #1c1c1c;
+}
+
+.highlight-marker::before {
   position: absolute;
-  left: 1rem;
-  top: -4rem;
-  z-index: 100;
-  background: #1f1b17;
-  color: #f7f3ec;
-  padding: 0.6rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: top 200ms var(--ease-out-quint);
-}
-.skip-link:focus {
-  top: 1rem;
+  z-index: -1;
+  inset: 0.15em -0.08em 0.02em;
+  transform: rotate(-1.4deg) scaleX(0.92);
+  transform-origin: left center;
+  border-radius: 0.14em 0.2em 0.13em 0.17em;
+  background: #e7ff25;
+  content: "";
 }
 
-/* ---------------------------------------------------------------------------
-   Hero portrait: desktop-only cursor light and restrained 3D depth
---------------------------------------------------------------------------- */
+.hero-stat {
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 36px -28px rgb(28 28 28 / 22%);
+}
+
+.stat-value-static {
+  display: none;
+}
+
+html.no-js .stat-value-static,
+html.no-js .stat-value-dynamic,
+html.reduce-motion .stat-value-static,
+html.reduce-motion .stat-value-dynamic {
+  display: inline;
+}
+
+html.no-js .stat-value-dynamic,
+html.reduce-motion .stat-value-dynamic {
+  display: none;
+}
+
+html.js .stat-value-static {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.hero-project-track {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+}
+
+.hero-project-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* The profile portrait now lives in the founder section. */
 .hero-portrait-frame {
   transform-style: preserve-3d;
   transition: box-shadow 420ms var(--ease-out-quint);
@@ -335,8 +346,8 @@ select:focus-visible {
   opacity: 0;
   background: radial-gradient(
     240px circle at var(--hero-pointer-x, 50%) var(--hero-pointer-y, 50%),
-    rgba(255, 253, 248, 0.42) 0%,
-    rgba(217, 139, 98, 0.12) 38%,
+    rgb(255 255 255 / 34%),
+    rgb(231 255 37 / 11%) 42%,
     transparent 72%
   );
   mix-blend-mode: soft-light;
@@ -345,53 +356,167 @@ select:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .hero-portrait-frame:hover {
-    box-shadow: 0 26px 64px -36px rgba(31, 27, 23, 0.7);
+    box-shadow: 0 26px 64px -36px rgb(28 28 28 / 36%);
   }
 
   .hero-portrait-frame:hover .hero-portrait-spotlight {
-    opacity: 0.72;
+    opacity: 0.7;
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Reduced motion: keep the layout, drop the movement
---------------------------------------------------------------------------- */
+/* Logo strip. Two matching tracks keep the loop seamless and pause on hover. */
+.marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
+}
+
+.dominos-wordmark {
+  color: #1c1c1c;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-x var(--marquee-duration, 46s) linear infinite;
+  will-change: transform;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-x {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Custom cursor is installed only for fine pointers and is never interactive. */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select,
+  html.has-custom-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+}
+
+.portfolio-cursor {
+  position: fixed;
+  z-index: 200;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  will-change: transform, width, height;
+}
+
+.portfolio-cursor-dot {
+  width: 7px;
+  height: 7px;
+  background: #1c1c1c;
+}
+
+.portfolio-cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(28 28 28 / 42%);
+  background: rgb(249 249 249 / 20%);
+  color: #1c1c1c;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.portfolio-cursor-ring.is-active {
+  width: 48px;
+  height: 48px;
+  border-color: #1c1c1c;
+  background: #e7ff25;
+}
+
+.portfolio-cursor-ring.is-view {
+  width: 76px;
+  height: 76px;
+}
+
+/* Expandable content is visible in the no-JS fallback. */
+html.no-js #root .portfolio-collapse-panel {
+  height: auto !important;
+  overflow: visible !important;
+  opacity: 1 !important;
+}
+
+html.no-js #root [style] {
+  clip-path: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  translate: none !important;
+}
+
+html.no-js #root *,
+html.no-js #root *::before,
+html.no-js #root *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Reduced motion means visible content, not a delayed or hidden entrance. */
 @media (prefers-reduced-motion: reduce) {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: auto !important;
   }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
     transition-duration: 0.001ms !important;
   }
+
   .marquee-track {
     animation: none !important;
     transform: none !important;
   }
+
   .marquee {
     -webkit-mask-image: none;
     mask-image: none;
   }
+
   .cue-line {
     animation: none !important;
     transform: none !important;
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Print
---------------------------------------------------------------------------- */
+/* Print keeps the real content while removing floating controls. */
 @media print {
-  .paper-grain,
-  .no-print {
+  .no-print,
+  .portfolio-cursor,
+  #brand-logos-container,
+  .hero-project-track {
     display: none !important;
   }
+
   html,
-  body {
-    background: #fff;
-    color: #000;
+  body,
+  #root {
+    background: #fff !important;
+    color: #1c1c1c !important;
   }
 }

@@ -7,9 +7,35 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
+import type Lenis from "lenis";
 
 export const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const EASE_IO: [number, number, number, number] = [0.65, 0, 0.35, 1];
+
+/** JavaScript equivalent of the shared cubic-bezier used by the interface. */
+export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const sample = (a: number, b: number, t: number) =>
+    3 * a * (1 - t) ** 2 * t + 3 * b * (1 - t) * t ** 2 + t ** 3;
+  const derivative = (a: number, b: number, t: number) =>
+    3 * a * (1 - t) ** 2 + 6 * (b - a) * (1 - t) * t + 3 * (1 - b) * t ** 2;
+
+  return (progress: number) => {
+    let t = progress;
+    for (let i = 0; i < 5; i += 1) {
+      const error = sample(x1, x2, t) - progress;
+      const slope = derivative(x1, x2, t);
+      if (Math.abs(error) < 0.00001 || Math.abs(slope) < 0.00001) break;
+      t -= error / slope;
+    }
+    return sample(y1, y2, Math.max(0, Math.min(1, t)));
+  };
+}
+
+let lenisInstance: Lenis | null = null;
+
+export function setLenis(instance: Lenis | null) {
+  lenisInstance = instance;
+}
 
 export const DUR = {
   quick: 0.32,
@@ -32,11 +58,12 @@ type RevealOptions = {
 };
 
 /**
- * Returns motion props for a one-shot scroll reveal.
- * Under reduced motion the element only fades, and travels no distance.
+ * One-shot entrance with a masked edge and a short directional settle.
+ * Reduced-motion visitors receive the final state immediately, without waiting
+ * for an in-view observer or seeing content start hidden.
  */
 export function useReveal({
-  distance = 18,
+  distance = 14,
   delay = 0,
   duration = DUR.base,
   from = "below",
@@ -45,23 +72,22 @@ export function useReveal({
 
   if (reduce) {
     return {
-      initial: { opacity: 0 },
-      whileInView: { opacity: 1 },
-      viewport: VIEWPORT,
-      transition: { duration: 0.4, delay: delay * 0.4, ease: EASE_OUT },
+      initial: false,
+      animate: { opacity: 1, x: 0, y: 0, clipPath: "inset(0 0 0 0)" },
+      transition: { duration: 0 },
     } as const;
   }
 
   const hidden =
     from === "left"
-      ? { opacity: 0, x: -distance }
+      ? { opacity: 1, x: -distance, clipPath: "inset(0 100% 0 0)" }
       : from === "none"
-        ? { opacity: 0 }
-        : { opacity: 0, y: distance };
+        ? { opacity: 1, clipPath: "inset(0 0 100% 0)" }
+        : { opacity: 1, y: distance, clipPath: "inset(100% 0 0 0)" };
 
   return {
     initial: hidden,
-    whileInView: { opacity: 1, x: 0, y: 0 },
+    whileInView: { opacity: 1, x: 0, y: 0, clipPath: "inset(0 0 0 0)" },
     viewport: VIEWPORT,
     transition: { duration, delay, ease: EASE_OUT },
   } as const;
@@ -80,15 +106,13 @@ export function useStagger(step = 0.08) {
       visible: { transition: { staggerChildren: reduce ? 0 : step } },
     },
     item: reduce
-      ? {
-          hidden: { opacity: 0 },
-          visible: { opacity: 1, transition: { duration: 0.4 } },
-        }
+      ? { hidden: {}, visible: { transition: { duration: 0 } } }
       : {
-          hidden: { opacity: 0, y: 14 },
+          hidden: { opacity: 1, y: 18, clipPath: "inset(100% 0 0 0)" },
           visible: {
             opacity: 1,
             y: 0,
+            clipPath: "inset(0 0 0 0)",
             transition: { duration: DUR.base, ease: EASE_OUT },
           },
         },
@@ -147,14 +171,33 @@ export function track(event: string, params?: Record<string, unknown>) {
   if (typeof gtag === "function") gtag("event", event, params);
 }
 
-/** Smooth-scrolls an element under the sticky header. */
-export function scrollToElement(el: HTMLElement | null, offset = 84) {
+/** Smooth-scrolls an element beneath the floating nav. */
+export function scrollToElement(el: HTMLElement | null, offset = 112) {
   if (!el) return;
+  if (lenisInstance) {
+    lenisInstance.scrollTo(el, {
+      offset: -offset,
+      duration: 0.82,
+      easing: cubicBezier(...EASE_OUT),
+    });
+    return;
+  }
+
   const top = el.getBoundingClientRect().top + window.scrollY - offset;
-  window.scrollTo({ top, behavior: "smooth" });
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
 }
 
-/** Smooth-scrolls to a section by id, clearing the sticky header. */
+export function scrollToTop() {
+  if (lenisInstance) {
+    lenisInstance.scrollTo(0, { duration: 0.82, easing: cubicBezier(...EASE_OUT) });
+    return;
+  }
+  const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+}
+
+/** Smooth-scrolls to a section by id, clearing the floating nav. */
 export function scrollToSection(id: string) {
   const el = document.getElementById(id);
   if (!el) return false;

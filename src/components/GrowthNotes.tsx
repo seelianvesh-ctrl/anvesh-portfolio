@@ -12,7 +12,7 @@ export default function GrowthNotes() {
 
   return (
     <section id="growth-notes" className="border-t border-hairline">
-      <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-10 md:py-28 lg:px-14">
+      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
         <SectionHeader
           folio="09"
           eyebrow="Strategic Insights"
@@ -26,13 +26,13 @@ export default function GrowthNotes() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-8% 0px -12% 0px" }}
-          className="mt-14 grid gap-8 md:grid-cols-3"
+          className="mt-11 grid gap-4 md:grid-cols-3"
         >
           {GROWTH_NOTES.map((note, index) => (
             <motion.article
               key={note.id}
               variants={item}
-              className="group flex flex-col border border-hairline bg-paper/60 p-7 transition-all duration-500 hover:-translate-y-1 hover:border-terracotta hover:shadow-[0_20px_44px_-34px_rgba(31,27,23,0.6)]"
+              className="portfolio-card group relative flex flex-col overflow-hidden p-6 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-black/15 hover:shadow-[0_24px_64px_-36px_rgba(28,28,28,0.3)] sm:p-7"
             >
               <div className="flex items-baseline justify-between gap-4 border-b border-hairline pb-4">
                 <span className="font-mono text-[10px] tracking-[0.18em] text-terracotta tnum">
