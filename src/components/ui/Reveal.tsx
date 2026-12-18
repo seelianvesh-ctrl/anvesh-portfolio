@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { DUR, EASE_OUT, VIEWPORT, useReveal } from "../../lib/motion";
 
 type RevealProps = {
@@ -50,6 +50,7 @@ export function Rise({
   duration = DUR.slow,
   from = "below",
 }: RipProps) {
+  const reduce = useReducedMotion();
   const hidden = from === "left" ? { x: "-0.35em" } : { y: "0.9em" };
 
   return (
@@ -58,10 +59,10 @@ export function Rise({
     >
       <motion.span
         className="inline-block"
-        initial={hidden}
-        whileInView={{ x: 0, y: 0 }}
+        initial={reduce ? false : hidden}
+        whileInView={reduce ? undefined : { x: 0, y: 0 }}
         viewport={VIEWPORT}
-        transition={{ duration, delay, ease: EASE_OUT }}
+        transition={reduce ? { duration: 0 } : { duration, delay, ease: EASE_OUT }}
       >
         {children}
       </motion.span>
@@ -76,14 +77,16 @@ export function RiseBlock({
   delay = 0,
   duration = DUR.slow,
 }: Omit<RipProps, "from">) {
+  const reduce = useReducedMotion();
+
   return (
     <span className={`block overflow-hidden pt-[0.12em] -mt-[0.12em] pb-[0.16em] -mb-[0.16em] ${className}`}>
       <motion.span
         className="block"
-        initial={{ y: "108%" }}
-        whileInView={{ y: 0 }}
+        initial={reduce ? false : { y: "108%" }}
+        whileInView={reduce ? undefined : { y: 0 }}
         viewport={VIEWPORT}
-        transition={{ duration, delay, ease: EASE_OUT }}
+        transition={reduce ? { duration: 0 } : { duration, delay, ease: EASE_OUT }}
       >
         {children}
       </motion.span>

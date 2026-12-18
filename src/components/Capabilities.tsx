@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import SectionHeader from "./ui/SectionHeader";
-import { useActiveIndex, useReveal, EASE_OUT, scrollToElement } from "../lib/motion";
+import Mark from "./ui/Mark";
+import { EASE_IO, EASE_OUT } from "../lib/motion";
 
 const CAPABILITIES = [
   {
@@ -50,121 +52,86 @@ const CAPABILITIES = [
   },
 ];
 
-/**
- * Three capability groups as a ledger: the index down the left tracks where you
- * are, and hairline rules turn the service list into a legible table rather than
- * a set of cards.
- */
 export default function Capabilities() {
   const reduce = useReducedMotion();
-  const { active, setRef } = useActiveIndex(CAPABILITIES.length, 0.4);
-  const revealProps = useReveal({ distance: 16 });
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <section id="capabilities" className="border-t border-hairline">
-      <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-10 md:py-28 lg:px-14">
+      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
         <SectionHeader
           folio="03"
           eyebrow="Capabilities"
           title="A structured framework for growth."
         />
 
-        <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-x-14">
-          {/* index */}
-          <div className="hidden lg:col-span-3 lg:block">
-            <div className="sticky top-32 border-t border-hairline">
-              {CAPABILITIES.map((capability, index) => {
-                const isActive = active === index;
-                return (
-                  <button
-                    key={capability.title}
-                    type="button"
-                    onClick={() =>
-                      scrollToElement(
-                        (document.getElementById(
-                          `capability-${index}`,
-                        ) as HTMLElement) ?? null,
-                      )
-                    }
-                    className="group flex w-full cursor-pointer items-start gap-3 border-b border-hairline py-4 text-left"
-                    aria-current={isActive ? "true" : undefined}
-                  >
-                    <span
-                      className={`font-mono text-[10px] tracking-[0.2em] tnum transition-colors duration-300 ${
-                        isActive ? "text-terracotta" : "text-muted-ink/60"
-                      }`}
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span
-                      className={`font-serif text-[1.05rem] leading-snug transition-colors duration-300 ${
-                        isActive
-                          ? "text-ink"
-                          : "text-muted-ink group-hover:text-ink"
-                      }`}
-                    >
+        <div className="mt-11 flex flex-col gap-3" id="capabilities-list">
+          {CAPABILITIES.map((capability, index) => {
+            const isOpen = openIndex === index;
+            const panelId = `capability-panel-${index}`;
+            return (
+              <motion.article
+                key={capability.title}
+                id={`capability-${index}`}
+                className="portfolio-card overflow-hidden"
+                initial={reduce ? false : { clipPath: "inset(0 0 100% 0 round 18px)", y: 14 }}
+                whileInView={{ clipPath: "inset(0 0 0 0 round 18px)", y: 0 }}
+                viewport={{ once: true, margin: "-6% 0px -10% 0px" }}
+                transition={reduce ? { duration: 0 } : { duration: 0.66, delay: index * 0.06, ease: EASE_OUT }}
+              >
+                <button
+                  type="button"
+                  id={`capability-trigger-${index}`}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => setOpenIndex((current) => current === index ? null : index)}
+                  className="group flex w-full cursor-pointer items-center gap-4 px-5 py-5 text-left sm:gap-6 sm:px-7 sm:py-6"
+                >
+                  <span className="text-[0.72rem] font-semibold tracking-[0.08em] text-muted-ink tnum">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[1.2rem] font-semibold leading-tight tracking-[-0.055em] text-ink sm:text-[1.55rem]">
                       {capability.title}
                     </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* groups */}
-          <div className="flex flex-col gap-16 lg:col-span-9 lg:gap-20">
-            {CAPABILITIES.map((capability, index) => {
-              const isActive = active === index;
-              return (
-                <motion.article
-                  key={capability.title}
-                  id={`capability-${index}`}
-                  ref={setRef(index)}
-                  {...revealProps}
-                  className="relative scroll-mt-28 border-t border-hairline pt-8"
-                >
-                  <motion.span
-                    aria-hidden="true"
-                    className="absolute -left-4 top-8 hidden h-[calc(100%-2rem)] w-[2px] origin-top bg-terracotta lg:block"
-                    animate={{ scaleY: isActive ? 1 : 0, opacity: isActive ? 1 : 0 }}
-                    transition={
-                      reduce
-                        ? { duration: 0 }
-                        : { duration: 0.6, ease: EASE_OUT }
-                    }
-                  />
-
-                  <header className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-                    <h3 className="display-3 text-ink">{capability.title}</h3>
-                    <p className="font-body text-sm italic text-muted-ink">
+                    <span className="mt-1.5 block text-[0.76rem] font-medium text-muted-ink">
                       {capability.subtitle}
+                    </span>
+                  </span>
+                  <span className="hidden text-[0.72rem] font-medium text-muted-ink sm:block">
+                    {isOpen ? "Close" : "Explore"}
+                  </span>
+                  <Mark open={isOpen} />
+                </button>
+
+                <motion.div
+                  id={panelId}
+                  initial={false}
+                  animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
+                  transition={reduce ? { duration: 0 } : { height: { duration: 0.5, ease: EASE_IO }, opacity: { duration: isOpen ? 0.32 : 0.18 } }}
+                  className="portfolio-collapse-panel overflow-hidden"
+                  aria-hidden={!isOpen}
+                >
+                  <div className="border-t border-hairline px-5 pb-6 pt-5 sm:px-7 sm:pb-7">
+                    <p className="max-w-[880px] text-[0.94rem] leading-relaxed text-muted-ink sm:text-[1rem]">
+                      {capability.description}
                     </p>
-                  </header>
-
-                  <p className="mt-4 max-w-[52rem] font-body text-[1.02rem] leading-relaxed text-muted-ink">
-                    {capability.description}
-                  </p>
-
-                  <ul className="mt-8 grid border-t border-hairline sm:grid-cols-2 sm:gap-x-12">
-                    {capability.items.map((item) => (
-                      <li
-                        key={item}
-                        className="group flex items-baseline gap-3 border-b border-hairline py-3.5"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="mt-[0.45em] h-[5px] w-[5px] shrink-0 rotate-45 bg-terracotta/70 transition-colors duration-300 group-hover:bg-terracotta"
-                        />
-                        <span className="font-body text-[0.98rem] leading-snug text-ink transition-transform duration-300 group-hover:translate-x-0.5">
-                          {item}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </motion.article>
-              );
-            })}
-          </div>
+                    <ul className="mt-5 grid gap-x-8 sm:grid-cols-2">
+                      {capability.items.map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-start gap-3 border-t border-hairline/70 py-3 text-[0.86rem] leading-relaxed text-ink"
+                        >
+                          <span className="mt-[0.62em] h-1.5 w-1.5 shrink-0 rounded-full bg-lime ring-1 ring-ink/15" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </motion.div>
+              </motion.article>
+            );
+          })}
         </div>
       </div>
     </section>

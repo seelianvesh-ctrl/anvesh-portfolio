@@ -1,47 +1,23 @@
 import { motion, useReducedMotion } from "motion/react";
-import { EASE_IO } from "../../lib/motion";
+import { EASE_OUT } from "../../lib/motion";
 
-/**
- * Expand/collapse mark.
- *
- * Two hairlines. One is always horizontal; the other is pinned upright (rotate
- * 90deg) so the pair reads as "+" at rest. On open, the upright stroke folds
- * away — it fades while shrinking along its own axis — leaving the single
- * horizontal line, "−".
- *
- * Both strokes are 1px tall, so the rotation must be static and only opacity /
- * scale animated: an early version animated rotate to 0 when closed, which laid
- * the upright stroke flat on top of the horizontal one and made every row read
- * as "−" regardless of state.
- *
- * Shared by the case ledger and the FAQ.
- */
+/** Springing plus mark shared by work cards, capability rows and FAQ items. */
 export default function Mark({ open }: { open: boolean }) {
   const reduce = useReducedMotion();
-  const stroke = "bg-ink";
-  const transition = reduce
-    ? { duration: 0 }
-    : { duration: 0.36, ease: EASE_IO };
 
   return (
     <span
       aria-hidden="true"
-      className="relative flex h-9 w-9 shrink-0 items-center justify-center border border-hairline transition-colors duration-300 group-hover:border-ink"
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-black/[0.09] bg-white text-ink transition-colors duration-200 group-hover:border-ink group-hover:bg-lime sm:h-11 sm:w-11"
     >
-      {/* horizontal stroke — present in both states */}
-      <span className={`absolute h-px w-4 ${stroke}`} />
-
-      {/* upright stroke — stands vertical, folds away when open */}
       <motion.span
-        className={`absolute h-px w-4 ${stroke}`}
+        className="block text-[1.45rem] font-normal leading-none"
         initial={false}
-        animate={{
-          rotate: 90,
-          opacity: open ? 0 : 1,
-          scaleX: open ? 0.2 : 1,
-        }}
-        transition={transition}
-      />
+        animate={{ rotate: open ? 45 : 0 }}
+        transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 24, ease: EASE_OUT }}
+      >
+        +
+      </motion.span>
     </span>
   );
 }

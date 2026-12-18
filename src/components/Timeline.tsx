@@ -6,7 +6,7 @@ import { useActiveIndex } from "../lib/motion";
 
 /**
  * Career history as a dated ledger. The rule fills with the scroll and the
- * entry you are reading is the one that carries the terracotta mark.
+ * entry you are reading carries the lime marker.
  */
 export default function Timeline() {
   const reduce = useReducedMotion();
@@ -25,7 +25,7 @@ export default function Timeline() {
 
   return (
     <section id="timeline" className="border-t border-hairline">
-      <div className="mx-auto max-w-[1440px] px-6 py-20 md:px-10 md:py-28 lg:px-14">
+      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
         <SectionHeader
           folio="07"
           eyebrow="Professional History"
@@ -39,7 +39,7 @@ export default function Timeline() {
             className="absolute left-0 top-0 hidden h-full w-px bg-hairline md:block"
           >
             <motion.span
-              className="absolute inset-0 origin-top bg-terracotta"
+              className="absolute inset-0 origin-top bg-lime"
               style={{ scaleY: reduce ? 1 : fill }}
             />
           </div>
@@ -51,25 +51,25 @@ export default function Timeline() {
                 <motion.li
                   key={entry.id}
                   ref={setRef(index)}
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={reduce ? false : { y: 16, clipPath: "inset(0 0 100% 0 round 18px)" }}
+                  whileInView={{ y: 0, clipPath: "inset(0 0 0 0 round 18px)" }}
                   viewport={{ once: true, margin: "-8% 0px -12% 0px" }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative grid gap-x-10 gap-y-3 border-b border-hairline py-9 last:border-b-0 md:grid-cols-[9.5rem_1fr] md:py-10"
+                  transition={reduce ? { duration: 0 } : { duration: 0.68, delay: Math.min(index * 0.04, 0.16), ease: [0.22, 1, 0.36, 1] }}
+                  className="portfolio-card relative grid gap-x-8 gap-y-4 p-5 sm:p-7 md:grid-cols-[10rem_1fr] md:p-8"
                 >
                   <span
                     aria-hidden="true"
                     className={`absolute -left-14 top-[3.15rem] hidden h-2 w-2 -translate-x-1/2 rotate-45 transition-all duration-500 md:block ${
                       isActive
-                        ? "scale-125 bg-terracotta"
+                        ? "scale-125 bg-lime"
                         : "bg-hairline"
                     }`}
                   />
 
                   <div className="flex flex-row items-baseline gap-3 md:flex-col md:items-start md:gap-1.5">
                     <p
-                      className={`font-mono text-[11px] tracking-[0.1em] transition-colors duration-500 tnum ${
-                        isActive ? "text-terracotta" : "text-muted-ink"
+                      className={`text-[0.75rem] font-semibold tracking-[0.01em] transition-colors duration-300 tnum ${
+                        isActive ? "text-ink" : "text-muted-ink"
                       }`}
                     >
                       {entry.period}
@@ -92,7 +92,7 @@ export default function Timeline() {
                         <li key={highlight} className="flex items-baseline gap-3">
                           <span
                             aria-hidden="true"
-                            className="mt-[0.5em] h-[5px] w-[5px] shrink-0 rotate-45 bg-terracotta/60"
+                            className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-lime ring-1 ring-ink/15"
                           />
                           <p className="font-body text-[0.97rem] leading-relaxed text-ink/90">
                             {highlight}

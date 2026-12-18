@@ -16,30 +16,30 @@ export default function About() {
   return (
     <section
       id="about"
-      className="mx-auto max-w-[1440px] px-6 py-20 md:px-10 md:py-28 lg:px-14"
+      className="mx-auto max-w-[1320px] border-t border-hairline bg-white px-5 py-20 sm:px-8 md:py-28 lg:px-12"
     >
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-14">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-x-14">
         <div className="lg:col-span-3">
           <div className="flex items-center gap-3 lg:sticky lg:top-32">
             <span className="folio">01</span>
             <span className="h-px w-8 bg-hairline" aria-hidden="true" />
             <p className="eyebrow">Strategic Thesis</p>
           </div>
-          <p className="mt-3 font-body text-sm italic text-muted-ink lg:sticky lg:top-40 lg:mt-8 lg:max-w-[13rem]">
+          <p className="mt-3 max-w-[14rem] text-[0.84rem] leading-relaxed text-muted-ink lg:sticky lg:top-40 lg:mt-8">
             The intersection of media and unit economics.
           </p>
         </div>
 
         <div className="lg:col-span-9">
           <ScrollText
-            className="font-serif text-[1.55rem] leading-[1.42] text-ink sm:text-[1.8rem] md:text-[2.15rem] md:leading-[1.36]"
+            className="text-[clamp(1.55rem,3.45vw,3.1rem)] font-semibold leading-[1.2] tracking-[-0.065em] text-ink"
             text={MANIFESTO}
           />
 
-          <div className="mt-12 grid gap-10 border-t border-hairline pt-10 sm:grid-cols-2 sm:gap-0 md:mt-14">
+          <div className="mt-10 grid gap-6 border-t border-hairline pt-7 sm:grid-cols-2 sm:gap-0 sm:pt-8 md:mt-12">
             <motion.p
               {...first}
-              className="font-body text-[1.02rem] leading-relaxed text-muted-ink sm:pr-10 md:text-[1.06rem]"
+              className="text-[0.91rem] leading-[1.75] text-muted-ink sm:pr-8 md:text-[0.96rem]"
             >
               My hands-on advisory spans high-velocity scale settings like Quick
               Service Restaurants (QSR) with{" "}
@@ -55,7 +55,7 @@ export default function About() {
 
             <motion.p
               {...second}
-              className="font-body text-[1.02rem] leading-relaxed text-muted-ink sm:border-l sm:border-hairline sm:pl-10 md:text-[1.06rem]"
+              className="text-[0.91rem] leading-[1.75] text-muted-ink sm:border-l sm:border-hairline sm:pl-8 md:text-[0.96rem]"
             >
               With a background in mechanical engineering from NIT Calicut and an
               MBA from IIM Calcutta, I approach growth as a quantitative
