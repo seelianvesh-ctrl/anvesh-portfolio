@@ -1,7 +1,6 @@
-import { useEffect, useRef, type MouseEvent as ReactMouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, type MouseEvent as ReactMouseEvent } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Download } from "lucide-react";
-import { CASE_STUDIES } from "../data";
 import { EASE_OUT, scrollToSection, track, usePrefersReducedMotion } from "../lib/motion";
 import Magnetic from "./ui/Magnetic";
 
@@ -28,7 +27,7 @@ const STATS = [
     target: 25,
     suffix: "%",
     decimals: 0,
-    label: "Average funnel conversion lift",
+    label: "Mobile app conversion lift",
   },
   {
     value: "₹7Cr+",
@@ -36,16 +35,12 @@ const STATS = [
     target: 7,
     suffix: "Cr+",
     decimals: 0,
-    label: "Monthly active media spend managed",
+    label: "Monthly media managed",
   },
 ];
 
 const BOOKING_URL = "https://calendly.com/seelianvesh/30min";
-const PROJECT_PERIODS: Record<string, string> = {
-  dominos: "Aug 2021 – Mar 2023",
-  mars: "May 2025 – Feb 2026",
-  brane: "Mar 2024 – Feb 2025",
-};
+const WORK_TARGET = "case-stack-start";
 
 function handleSectionLink(event: ReactMouseEvent<HTMLAnchorElement>, id: string) {
   if (
@@ -58,39 +53,28 @@ function handleSectionLink(event: ReactMouseEvent<HTMLAnchorElement>, id: string
     return;
   }
 
-  if (scrollToSection(id)) event.preventDefault();
+  if (scrollToSection(id)) {
+    event.preventDefault();
+    document.getElementById(id)?.focus({ preventScroll: true });
+  }
 }
 
 export default function Hero() {
   const reduce = usePrefersReducedMotion();
 
-  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (event.pointerType !== "mouse") return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty(
-      "--hero-pointer-x",
-      `${((event.clientX - bounds.left) / bounds.width) * 100}%`,
-    );
-    event.currentTarget.style.setProperty(
-      "--hero-pointer-y",
-      `${((event.clientY - bounds.top) / bounds.height) * 100}%`,
-    );
-  };
-
   return (
     <section
       id="home"
-      className="portfolio-hero-glow relative isolate overflow-hidden px-5 pb-12 pt-32 sm:px-8 sm:pt-36 lg:px-12 lg:pb-16 lg:pt-40"
+      className="portfolio-hero-glow relative isolate overflow-hidden px-5 pb-12 pt-32 sm:px-8 sm:pt-36 lg:px-12 lg:pb-8 lg:pt-28"
       aria-labelledby="hero-heading"
-      onPointerMove={handlePointerMove}
     >
       <div className="portfolio-pointer-glow pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
       <div className="mx-auto max-w-[1320px]">
-        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(290px,0.7fr)] lg:gap-10 xl:gap-16">
-          <div className="relative z-10 max-w-[900px]">
+        <div className="hero-layout grid items-center gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(330px,0.78fr)] lg:gap-10 xl:grid-cols-[minmax(0,1.2fr)_minmax(380px,0.8fr)] xl:gap-14">
+          <div className="hero-copy relative z-10 min-w-0">
             <motion.p
               id="hero-identity"
-              className="mb-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.7rem] font-semibold tracking-[0.02em] text-white/70"
+              className="hero-identity mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.72rem] font-semibold tracking-[0.02em] text-white/72 sm:mb-7"
               initial={reduce ? false : { opacity: 1, y: 10, clipPath: "inset(100% 0 0 0)" }}
               animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0 0)" }}
               transition={reduce ? { duration: 0 } : { duration: 0.55, ease: EASE_OUT }}
@@ -104,45 +88,27 @@ export default function Hero() {
 
             <h1
               id="hero-heading"
-              className="max-w-[950px] text-[clamp(2.65rem,6.5vw,5.8rem)] font-semibold leading-[0.94] tracking-[-0.09em] text-cream"
+              aria-label="Performance Marketing & Growth."
+              className="hero-heading max-w-[760px] text-[clamp(3.1rem,8.4vw,7rem)] font-semibold leading-[0.88] tracking-[-0.09em] text-cream"
             >
-              <span className="block overflow-hidden pb-[0.08em]">
-                <motion.span
-                  className="block"
-                  initial={reduce ? false : { y: "112%" }}
-                  animate={{ y: 0 }}
-                  transition={reduce ? { duration: 0 } : { duration: 0.86, delay: 0.04, ease: EASE_OUT }}
-                >
-                  Performance
-                </motion.span>
-              </span>{" "}
-              <span className="block overflow-hidden pb-[0.1em]">
-                <motion.span
-                  className="block"
-                  initial={reduce ? false : { y: "112%" }}
-                  animate={{ y: 0 }}
-                  transition={reduce ? { duration: 0 } : { duration: 0.9, delay: 0.12, ease: EASE_OUT }}
-                >
-                  Marketing &amp; <span className="highlight-marker">Growth.</span>
-                </motion.span>
-              </span>
+              <span className="block">Performance</span>{" "}
+              <span className="block">Marketing</span>{" "}
+              <span className="block">&amp; <span className="highlight-marker">Growth.</span></span>
             </h1>
 
             <motion.div
-              className="mt-7 max-w-[990px]"
+              className="mt-7 max-w-[760px]"
               initial={reduce ? false : { opacity: 1, y: 12, clipPath: "inset(100% 0 0 0)" }}
               animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0 0)" }}
-              transition={reduce ? { duration: 0 } : { duration: 0.65, delay: 0.24, ease: EASE_OUT }}
+              transition={reduce ? { duration: 0 } : { duration: 0.65, delay: 0.12, ease: EASE_OUT }}
             >
-              <div>
-                <p id="hero-sub" className="max-w-[660px] text-[1rem] leading-[1.7] text-white/82 sm:text-[1.08rem]">
-                  I help consumer brands improve acquisition, media efficiency, and
-                  measurement across Google, Meta, CRM, and social commerce.
-                </p>
-                <p id="hero-proof-line" className="mt-4 max-w-[710px] text-[0.8rem] leading-relaxed text-white/60">
-                  Mars Pet Nutrition · Domino&apos;s Pizza India · IIM Calcutta MBA · ₹7Cr+ monthly media managed
-                </p>
-              </div>
+              <p id="hero-sub" className="max-w-[660px] text-[1rem] leading-[1.68] text-white/82 sm:text-[1.08rem]">
+                I help consumer brands improve acquisition, media efficiency, and
+                measurement across Google, Meta, CRM, and social commerce.
+              </p>
+              <p id="hero-proof-line" className="mt-4 max-w-[710px] text-[0.8rem] leading-relaxed text-white/66">
+                Mars Pet Nutrition · Domino&apos;s Pizza India · IIM Calcutta MBA · ₹7Cr+ monthly media managed
+              </p>
 
               <div id="hero-ctas" className="mt-6 flex flex-wrap items-center gap-3">
                 <Magnetic>
@@ -159,8 +125,8 @@ export default function Hero() {
                 </Magnetic>
                 <Magnetic>
                   <a
-                    href="#work"
-                    onClick={(event) => handleSectionLink(event, "work")}
+                    href={`#${WORK_TARGET}`}
+                    onClick={(event) => handleSectionLink(event, WORK_TARGET)}
                     className="portfolio-outline-button px-6 py-4"
                   >
                     View Selected Work <ArrowRight size={16} strokeWidth={1.8} />
@@ -176,7 +142,7 @@ export default function Hero() {
                     track("resume_gate_open", { location: "hero" });
                     openResumeGate();
                   }}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-[0.76rem] font-medium text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-[0.76rem] font-medium text-white/78 underline-offset-4 transition-colors hover:text-white hover:underline"
                 >
                   Download Resume <Download size={14} strokeWidth={1.8} />
                 </a>
@@ -184,92 +150,62 @@ export default function Hero() {
             </motion.div>
           </div>
 
-          <div className="hero-visual hidden lg:grid" aria-hidden="true">
-            <div className="hero-visual-grid" />
-            <div className="hero-orbit">
+          <div className="hero-portrait-visual">
+            <div className="hero-portrait-orbit" aria-hidden="true">
               <span className="hero-orbit-ring" />
-              <span className="hero-orbit-core">AS</span>
-              <span className="hero-orbit-node hero-orbit-node-one">Paid media</span>
-              <span className="hero-orbit-node hero-orbit-node-two">Measurement</span>
-              <span className="hero-orbit-node hero-orbit-node-three">Business outcomes</span>
             </div>
-            <span className="hero-visual-caption">Signal / system / scale</span>
+            <div className="hero-portrait-frame">
+              <img
+                src="/anvesh-seeli.jpg"
+                alt="Anvesh Seeli, performance marketing and growth consultant"
+                width={400}
+                height={400}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                className="hero-portrait-image"
+              />
+              <span className="hero-portrait-shade" aria-hidden="true" />
+              <span className="hero-portrait-caption" aria-hidden="true">Anvesh Seeli <i>/</i> India</span>
+            </div>
+            <div className="hero-proof-rail" aria-hidden="true">
+              <span>3.4×</span>
+              <span>655K</span>
+              <span>₹7Cr+</span>
+            </div>
           </div>
         </div>
 
-        <div id="hero-stats" className="mt-14 grid grid-cols-2 gap-3 sm:mt-16 sm:gap-4 lg:grid-cols-4">
+        <div id="hero-stats" className="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:mt-6 lg:grid-cols-4">
           {STATS.map((stat, index) => (
             <motion.article
               key={stat.value}
-              className="hero-stat p-5 sm:p-6"
+              className="hero-stat p-4 sm:p-5 lg:p-6"
               initial={reduce ? false : { opacity: 1, y: 16, clipPath: "inset(100% 0 0 0 round 20px)" }}
               whileInView={{ opacity: 1, y: 0, clipPath: "inset(0 0 0 0 round 20px)" }}
               viewport={{ once: true, margin: "0px 0px -5% 0px" }}
-              transition={reduce ? { duration: 0 } : { duration: 0.72, delay: 0.3 + index * 0.07, ease: EASE_OUT }}
+              transition={reduce ? { duration: 0 } : { duration: 0.72, delay: index * 0.06, ease: EASE_OUT }}
             >
-              <span className="block text-[0.64rem] font-semibold uppercase tracking-[0.14em] text-white/52">
+              <span className="block text-[0.63rem] font-semibold uppercase tracking-[0.14em] text-white/60">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="relative mt-4 block text-[clamp(1.35rem,2.25vw,2.05rem)] font-semibold leading-none tracking-[-0.075em] text-cream sm:mt-5">
+              <span className="relative mt-4 block text-[clamp(1.3rem,2.2vw,2rem)] font-semibold leading-none tracking-[-0.075em] text-cream sm:mt-5">
                 <span className="stat-value-static">{stat.value}</span>
                 <span className="stat-value-dynamic" aria-hidden="true">
                   {stat.lead}<CountUpNumber target={stat.target} suffix={stat.suffix} decimals={stat.decimals} />
                 </span>
               </span>
-              <span className="mt-3 block max-w-[15rem] text-[0.72rem] leading-snug text-white/65">
+              <span className="hero-stat-label mt-3 block max-w-[15rem] text-[0.72rem] leading-snug text-white/72">
                 {stat.label}
               </span>
             </motion.article>
           ))}
         </div>
+        <p className="mt-4 text-[0.68rem] leading-relaxed text-white/58">
+          Selected experience across past engagements. Historical context, not a promise of future results.
+        </p>
 
-        <div className="mt-11 sm:mt-14">
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <p className="text-[0.67rem] font-semibold uppercase tracking-[0.14em] text-white/65">
-              Selected Work
-            </p>
-            <a
-              href="#work"
-              onClick={(event) => handleSectionLink(event, "work")}
-              className="inline-flex min-h-11 items-center gap-1.5 text-[0.72rem] font-semibold text-white transition-transform hover:translate-x-1"
-            >
-              View all <ArrowRight size={13} />
-            </a>
-          </div>
-          <div className="hero-project-track flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 pr-6">
-            {CASE_STUDIES.slice(0, 3).map((study, index) => (
-              <motion.a
-                key={study.id}
-                href="#work"
-                data-cursor="view"
-                onClick={(event) => handleSectionLink(event, "work")}
-                initial={reduce ? false : { opacity: 1, x: 22, clipPath: "inset(0 0 0 100% round 20px)" }}
-                whileInView={{ opacity: 1, x: 0, clipPath: "inset(0 0 0 0 round 20px)" }}
-                viewport={{ once: true, margin: "0px 0px -3% 0px" }}
-                transition={reduce ? { duration: 0 } : { duration: 0.75, delay: index * 0.08, ease: EASE_OUT }}
-                className="portfolio-card group min-w-[270px] snap-start cursor-pointer overflow-hidden p-5 text-left transition-transform duration-300 hover:-translate-y-1 sm:min-w-[340px] sm:p-6"
-              >
-                <span className="flex items-center justify-between gap-4">
-                  <span className="text-[0.63rem] font-semibold uppercase tracking-[0.11em] text-white/60">
-                    {String(index + 1).padStart(2, "0")} / {study.subtitle}
-                  </span>
-                  <ArrowRight size={15} className="shrink-0 text-lime transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
-                <span className="mt-6 block text-[1.26rem] font-semibold leading-tight tracking-[-0.055em] text-cream">
-                  {study.title}
-                </span>
-                <span className="mt-1 block text-[0.74rem] text-white/60">
-                  {PROJECT_PERIODS[study.id] ?? "Selected project"}
-                </span>
-                <span className="mt-5 block border-t border-white/15 pt-4 text-[0.8rem] leading-relaxed text-white/85">
-                  {study.outcomes[0]}
-                </span>
-              </motion.a>
-            ))}
-          </div>
-        </div>
       </div>
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-b from-transparent to-[#F4F6EF]" aria-hidden="true" />
     </section>
   );
 }

@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { motion } from "motion/react";
+import { ArrowRight } from "lucide-react";
 import SectionHeader from "./ui/SectionHeader";
 import Mark from "./ui/Mark";
 import { EASE_IO, EASE_OUT, usePrefersReducedMotion } from "../lib/motion";
 
 const CAPABILITIES = [
   {
+    stage: "Acquire",
     title: "Performance Marketing",
-    subtitle: "Scalable Execution & Governance",
+    subtitle: "Scalable execution & governance",
     description:
       "Directing high-budget media operations with a focus on margin preservation and strict target acquisition costs across global social and programmatic networks.",
     items: [
@@ -21,8 +23,9 @@ const CAPABILITIES = [
     ],
   },
   {
+    stage: "Prove",
     title: "Measurement & Analytics",
-    subtitle: "Attribution & Mathematical Proof",
+    subtitle: "Attribution & mathematical proof",
     description:
       "Establishing reliable single sources of truth by auditing the tracking layer and proving net-new acquisition via scientific incrementality models.",
     items: [
@@ -36,10 +39,11 @@ const CAPABILITIES = [
     ],
   },
   {
+    stage: "Reinvest",
     title: "Growth & Social Commerce",
-    subtitle: "Funnel Engineering & Lifecycle",
+    subtitle: "Funnel engineering & lifecycle",
     description:
-      "Converting passive awareness into transaction-ready first-party databases through interactive product-led funnels and lifestyle integrations.",
+      "Converting passive awareness into transaction-ready first-party databases through interactive product-led funnels and lifecycle integrations.",
     items: [
       "Go-To-Market (GTM) Strategy & Execution",
       "Cost-per-Acquisition (CAC) Optimization",
@@ -50,89 +54,85 @@ const CAPABILITIES = [
       "Cross-functional Squad Orchestration",
     ],
   },
-];
+] as const;
 
 export default function Capabilities() {
   const reduce = usePrefersReducedMotion();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="capabilities" className="border-t border-hairline-dark bg-deep-charcoal text-cream">
-      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
+    <section id="capabilities" className="capabilities-section border-t border-hairline-dark bg-deep-charcoal text-cream">
+      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-24 lg:px-12 lg:py-28">
         <SectionHeader
           folio="03"
-          eyebrow="Capabilities"
-          title="A structured framework for growth."
+          eyebrow="Capabilities / the growth loop"
+          title="A connected engine for growth."
+          intro="Acquisition finds customers. Measurement proves what changed. Lifecycle and commerce let the team scale what earns its place."
           tone="dark"
         />
 
-        <div className="mt-11 flex flex-col gap-3" id="capabilities-list">
-          {CAPABILITIES.map((capability, index) => {
-            const isOpen = openIndex === index;
-            const panelId = `capability-panel-${index}`;
-            return (
-              <motion.article
-                key={capability.title}
-                id={`capability-${index}`}
-                className="portfolio-card overflow-hidden"
-                initial={reduce ? false : { clipPath: "inset(0 0 100% 0 round 18px)", y: 14 }}
-                whileInView={{ clipPath: "inset(0 0 0 0 round 18px)", y: 0 }}
-                viewport={{ once: true, margin: "-6% 0px -10% 0px" }}
-                transition={reduce ? { duration: 0 } : { duration: 0.66, delay: index * 0.06, ease: EASE_OUT }}
-              >
-                <button
-                  type="button"
-                  id={`capability-trigger-${index}`}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => setOpenIndex((current) => current === index ? null : index)}
-                  className="group flex w-full cursor-pointer items-center gap-4 px-5 py-5 text-left sm:gap-6 sm:px-7 sm:py-6"
-                >
-                  <span className="text-[0.72rem] font-semibold tracking-[0.08em] text-muted-ink tnum">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[1.2rem] font-semibold leading-tight tracking-[-0.055em] text-ink sm:text-[1.55rem]">
-                      {capability.title}
-                    </span>
-                    <span className="mt-1.5 block text-[0.76rem] font-medium text-muted-ink">
-                      {capability.subtitle}
-                    </span>
-                  </span>
-                  <span className="hidden text-[0.72rem] font-medium text-muted-ink sm:block">
-                    {isOpen ? "Close" : "Explore"}
-                  </span>
-                  <Mark open={isOpen} />
-                </button>
+        <div className="capability-engine mt-11">
+          <p className="capability-engine-note">Three connected disciplines—not three disconnected channels.</p>
+          <div className="capability-engine-grid">
+            {CAPABILITIES.map((capability, index) => {
+              const isOpen = openIndex === index;
+              const panelId = `capability-panel-${index}`;
+              return (
+                <div className="capability-engine-item" key={capability.title}>
+                  {index > 0 && <ArrowRight className="capability-flow-arrow" aria-hidden="true" />}
+                  <motion.article
+                    id={`capability-${index}`}
+                    className={`capability-card ${isOpen ? "is-open" : ""}`}
+                    initial={reduce ? false : { clipPath: "inset(0 0 100% 0 round 22px)", y: 14 }}
+                    whileInView={{ clipPath: "inset(0 0 0 0 round 22px)", y: 0 }}
+                    viewport={{ once: true, margin: "-6% 0px -10% 0px" }}
+                    transition={reduce ? { duration: 0 } : { duration: 0.66, delay: index * 0.06, ease: EASE_OUT }}
+                  >
+                    <button
+                      type="button"
+                      id={`capability-trigger-${index}`}
+                      data-capability-step={index}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenIndex((current) => current === index ? null : index)}
+                      className="capability-trigger"
+                    >
+                      <span className="capability-index">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="capability-trigger-copy">
+                        <span className="eyebrow text-lime">{capability.stage}</span>
+                        <span className="capability-title" role="heading" aria-level={3}>{capability.title}</span>
+                        <span className="capability-subtitle">{capability.subtitle}</span>
+                      </span>
+                      <span className="capability-open-label">{isOpen ? "Close" : "Explore"}</span>
+                      <Mark open={isOpen} />
+                    </button>
 
-                <motion.div
-                  id={panelId}
-                  initial={false}
-                  animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
-                  transition={reduce ? { duration: 0 } : { height: { duration: 0.5, ease: EASE_IO }, opacity: { duration: isOpen ? 0.32 : 0.18 } }}
-                  className="portfolio-collapse-panel overflow-hidden"
-                  aria-hidden={!isOpen}
-                >
-                  <div className="border-t border-hairline px-5 pb-6 pt-5 sm:px-7 sm:pb-7">
-                    <p className="max-w-[880px] text-[0.94rem] leading-relaxed text-muted-ink sm:text-[1rem]">
-                      {capability.description}
-                    </p>
-                    <ul className="mt-5 grid gap-x-8 sm:grid-cols-2">
-                      {capability.items.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-start gap-3 border-t border-hairline/70 py-3 text-[0.86rem] leading-relaxed text-ink"
-                        >
-                          <span className="mt-[0.62em] h-1.5 w-1.5 shrink-0 rounded-full bg-lime ring-1 ring-ink/15" aria-hidden="true" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </motion.div>
-              </motion.article>
-            );
-          })}
+                    <motion.div
+                      id={panelId}
+                      initial={false}
+                      animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
+                      transition={reduce ? { duration: 0 } : { height: { duration: 0.46, ease: EASE_IO }, opacity: { duration: isOpen ? 0.3 : 0.16 } }}
+                      className="capability-panel portfolio-collapse-panel overflow-hidden"
+                      aria-hidden={!isOpen}
+                      inert={!isOpen}
+                    >
+                      <div className="capability-panel-inner">
+                        <p>{capability.description}</p>
+                        <ul>
+                          {capability.items.map((item) => (
+                            <li key={item}><span aria-hidden="true" />{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </motion.div>
+                  </motion.article>
+                </div>
+              );
+            })}
+          </div>
+          <p className="capability-loop-caption">
+            Acquire <span aria-hidden="true">→</span> prove incremental value <span aria-hidden="true">→</span> reinvest in what compounds.
+          </p>
         </div>
       </div>
     </section>

@@ -1,10 +1,11 @@
-import { useState, type PointerEvent } from "react";
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import SectionHeader from "./ui/SectionHeader";
 import Mark from "./ui/Mark";
 import { CASE_STUDIES } from "../data";
 import type { CaseStudy } from "../types";
-import { DUR, EASE_OUT, EASE_IO, track, usePrefersReducedMotion } from "../lib/motion";
+import { EASE_OUT, EASE_IO, track, usePrefersReducedMotion } from "../lib/motion";
 
 const PROJECT_PERIODS: Record<string, string> = {
   dominos: "Aug 2021 – Mar 2023",
@@ -12,20 +13,69 @@ const PROJECT_PERIODS: Record<string, string> = {
   brane: "Mar 2024 – Feb 2025",
 };
 
+const PROJECT_WORLDS: Record<string, { name: string; summary: string; mark: string; className: string }> = {
+  dominos: {
+    name: "Domino's India",
+    summary: "2,000+ restaurants · ₹7Cr+ monthly media managed",
+    mark: "D",
+    className: "world-dominos",
+  },
+  mars: {
+    name: "Mars Pet Nutrition",
+    summary: "655K samples in 3 months · 40% lower cost per sample",
+    mark: "M",
+    className: "world-mars",
+  },
+  brane: {
+    name: "Brane Enterprises",
+    summary: "Product marketing · funnel design · go-to-market systems",
+    mark: "B",
+    className: "world-brane",
+  },
+  cloudtail: {
+    name: "Prione / Cloudtail",
+    summary: "66–74% high-intent lead conversion in a pilot",
+    mark: "C",
+    className: "world-cloudtail",
+  },
+  jumia: {
+    name: "Jumia Egypt",
+    summary: "20+ return-policy and operational opportunities identified",
+    mark: "J",
+    className: "world-jumia",
+  },
+};
+
 /**
- * Selected work, set as a case ledger.
- *
- * Every case file stays in the document at all times — collapsing only changes
- * height — so the full detail is readable by crawlers and assistive tech, and
- * the plus/minus is drawn by hand rather than borrowed from an icon set.
+ * Selected work stays a complete, crawlable set of case files. The horizontal
+ * rail is an enhancement: native touch/trackpad scrolling, mouse dragging,
+ * previous/next buttons and keyboard selection all reach the same details.
  */
 export default function SelectedWork() {
-  // Every case file starts closed: the mark then reads "+" on every row, which
-  // is the actual invitation to open one. Starting with a row expanded showed a
-  // "−" before the visitor had done anything.
+  const reduce = usePrefersReducedMotion();
   const [openId, setOpenId] = useState<string | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
+  const pointerDrag = useRef<{ pointerId: number; startX: number; startLeft: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const scrollFrame = useRef(0);
 
-  const toggle = (study: CaseStudy) => {
+  const setIndex = (index: number, focus = false) => {
+    const next = Math.max(0, Math.min(CASE_STUDIES.length - 1, index));
+    setActiveIndex(next);
+    const trackNode = trackRef.current;
+    const card = cardRefs.current[next];
+    if (trackNode && card) {
+      const left = card.offsetLeft + card.offsetWidth / 2 - trackNode.clientWidth / 2;
+      trackNode.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
+    }
+    if (focus) triggerRefs.current[next]?.focus({ preventScroll: true });
+  };
+
+  const toggle = (study: CaseStudy, index: number) => {
+    setActiveIndex(index);
     setOpenId((current) => {
       const next = current === study.id ? null : study.id;
       if (next) track("case_study_open", { project: study.title });
@@ -33,29 +83,229 @@ export default function SelectedWork() {
     });
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    let next = activeIndex;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next += 1;
+    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next -= 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = CASE_STUDIES.length - 1;
+    else return;
+    event.preventDefault();
+    setIndex(next, true);
+  };
+
+  const handleScroll = () => {
+    if (scrollFrame.current) return;
+    scrollFrame.current = window.requestAnimationFrame(() => {
+      scrollFrame.current = 0;
+      const trackNode = trackRef.current;
+      if (!trackNode) return;
+      const center = trackNode.getBoundingClientRect().left + trackNode.clientWidth / 2;
+      let closestIndex = activeIndex;
+      let closestDistance = Number.POSITIVE_INFINITY;
+      cardRefs.current.forEach((card, index) => {
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const distance = Math.abs(rect.left + rect.width / 2 - center);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestIndex = index;
+        }
+      });
+      setActiveIndex((current) => current === closestIndex ? current : closestIndex);
+    });
+  };
+
+  useEffect(() => {
+    const onPointerMove = (event: globalThis.PointerEvent) => {
+      const drag = pointerDrag.current;
+      const trackNode = trackRef.current;
+      if (!drag || drag.pointerId !== event.pointerId || !trackNode) return;
+      const delta = event.clientX - drag.startX;
+      if (!drag.moved && Math.abs(delta) > 6) {
+        drag.moved = true;
+        trackNode.classList.add("is-dragging");
+      }
+      if (drag.moved) {
+        event.preventDefault();
+        trackNode.scrollLeft = drag.startLeft - delta;
+      }
+    };
+
+    const onPointerEnd = (event: globalThis.PointerEvent) => {
+      const drag = pointerDrag.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      if (drag.moved) {
+        suppressClick.current = true;
+        window.setTimeout(() => { suppressClick.current = false; }, 250);
+      }
+      pointerDrag.current = null;
+      trackRef.current?.classList.remove("is-dragging");
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: false });
+    window.addEventListener("pointerup", onPointerEnd);
+    window.addEventListener("pointercancel", onPointerEnd);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
+      if (scrollFrame.current) window.cancelAnimationFrame(scrollFrame.current);
+    };
+  }, []);
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    pointerDrag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startLeft: event.currentTarget.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const handleClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!suppressClick.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressClick.current = false;
+  };
+
+  const selectWorld = (index: number) => {
+    setActiveIndex(index);
+    const trackNode = trackRef.current;
+    const card = cardRefs.current[index];
+    if (!trackNode || !card) return;
+    const left = card.offsetLeft + card.offsetWidth / 2 - trackNode.clientWidth / 2;
+    trackNode.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
+  };
+
   return (
-    <section id="work" className="border-t border-hairline">
-      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
+    <section id="work" className="selected-work-section border-t border-hairline-dark bg-deep-charcoal text-cream">
+      <div className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <SectionHeader
           folio="04"
           eyebrow="Selected Work"
-          title="Case Studies & Strategic Outcomes"
-          intro="Click any project row to expand details including tools, interventions, and exact mathematical outcomes."
+          title="Case studies & strategic outcomes"
+          intro="Five engagements, with the context, scope, interventions, tools and outcomes kept together in each case file."
+          tone="dark"
         />
 
-        <div id="case-studies-accordion" className="mt-11 grid gap-4 md:grid-cols-2">
+        <ProjectWorlds activeIndex={activeIndex} onSelect={selectWorld} />
+
+        <div id="case-stack-start" tabIndex={-1} className="case-stack-start mt-12 flex flex-col gap-4 sm:mt-14 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h3 className="text-[1.1rem] font-semibold tracking-[-0.04em] text-cream">Choose a case</h3>
+            <p id="case-stack-help" className="mt-1 max-w-[28rem] text-[0.76rem] leading-relaxed text-white/65">
+              Swipe or drag the covers. Select a case to open the full story; arrow keys and the controls move between cases.
+            </p>
+          </div>
+          <div className="case-stack-controls flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Previous case study"
+              aria-controls="case-studies-accordion"
+              disabled={activeIndex === 0}
+              onClick={() => setIndex(activeIndex - 1)}
+              className="case-nav-button"
+            >
+              <ArrowLeft size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next case study"
+              aria-controls="case-studies-accordion"
+              disabled={activeIndex === CASE_STUDIES.length - 1}
+              onClick={() => setIndex(activeIndex + 1)}
+              className="case-nav-button"
+            >
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+            <span className="ml-2 min-w-[3.6rem] text-right font-mono text-[0.68rem] text-white/70 tnum" aria-live="polite" aria-atomic="true">
+              {String(activeIndex + 1).padStart(2, "0")} / {String(CASE_STUDIES.length).padStart(2, "0")}
+            </span>
+          </div>
+        </div>
+
+        <div
+          id="case-studies-accordion"
+          ref={trackRef}
+          role="region"
+          aria-label="Interactive case-study stack"
+          aria-describedby="case-stack-help"
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+          onScroll={handleScroll}
+          onPointerDown={handlePointerDown}
+          onClickCapture={handleClickCapture}
+          className="case-study-stack mt-5 flex gap-4 overflow-x-auto overscroll-x-contain pb-5 focus-visible:outline-offset-4"
+        >
           {CASE_STUDIES.map((study, index) => (
             <CaseRow
               key={study.id}
               study={study}
               index={index}
               isOpen={openId === study.id}
-              onToggle={() => toggle(study)}
+              isActive={activeIndex === index}
+              onToggle={() => toggle(study, index)}
+              setCardRef={(node) => { cardRefs.current[index] = node; }}
+              setTriggerRef={(node) => { triggerRefs.current[index] = node; }}
             />
           ))}
         </div>
+
+        <p className="mt-3 text-[0.68rem] leading-relaxed text-white/58">
+          Results describe selected projects and time periods. Past performance is not a promise of future outcomes.
+        </p>
       </div>
     </section>
+  );
+}
+
+function ProjectWorlds({ activeIndex, onSelect }: { activeIndex: number; onSelect: (index: number) => void }) {
+  const selected = CASE_STUDIES[activeIndex];
+  const world = PROJECT_WORLDS[selected.id];
+
+  return (
+    <div className={`project-world ${world.className}`} role="group" aria-label="Project worlds">
+      <div className="project-world-topline">
+        <p className="eyebrow text-lime">Project worlds <span aria-hidden="true">/</span> select a case</p>
+        <p className="project-world-instruction">Select a company to preview its case</p>
+      </div>
+      <div className="project-world-scene" aria-live="polite" aria-atomic="true">
+        <div className="project-world-mark" aria-hidden="true">{world.mark}</div>
+        <div className="project-world-copy">
+          <p className="project-world-name">{world.name}</p>
+          <p className="project-world-summary">{world.summary}</p>
+        </div>
+        <div className="project-world-grid" aria-hidden="true" />
+        <a href="#case-stack-start" className="project-world-jump">
+          View case details <ArrowRight size={15} aria-hidden="true" />
+        </a>
+      </div>
+      <div className="project-world-selectors" role="group" aria-label="Select a project">
+        {CASE_STUDIES.map((study, index) => (
+          <button
+            type="button"
+            key={study.id}
+            data-work-world
+            aria-pressed={activeIndex === index}
+            onClick={() => onSelect(index)}
+            onKeyDown={(event) => {
+              if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(event.key)) return;
+              event.preventDefault();
+              const direction = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
+              const next = (index + direction + CASE_STUDIES.length) % CASE_STUDIES.length;
+              onSelect(next);
+              event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>("button")[next]?.focus();
+            }}
+            className="project-world-tab"
+          >
+            <span>{String(index + 1).padStart(2, "0")}</span> {study.title.replace(" (Egypt)", "")}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -63,73 +313,54 @@ function CaseRow({
   study,
   index,
   isOpen,
+  isActive,
   onToggle,
+  setCardRef,
+  setTriggerRef,
 }: {
   study: CaseStudy;
   index: number;
   isOpen: boolean;
+  isActive: boolean;
   onToggle: () => void;
+  setCardRef: (node: HTMLElement | null) => void;
+  setTriggerRef: (node: HTMLButtonElement | null) => void;
 }) {
   const reduce = usePrefersReducedMotion();
-  const rotateXTarget = useMotionValue(0);
-  const rotateYTarget = useMotionValue(0);
-  const rotateX = useSpring(rotateXTarget, { stiffness: 180, damping: 24, mass: 0.35 });
-  const rotateY = useSpring(rotateYTarget, { stiffness: 180, damping: 24, mass: 0.35 });
-
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (reduce || event.pointerType !== "mouse") return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width;
-    const y = (event.clientY - bounds.top) / bounds.height;
-    rotateXTarget.set((0.5 - y) * 2.8);
-    rotateYTarget.set((x - 0.5) * 2.8);
-  };
-  const onPointerLeave = () => {
-    rotateXTarget.set(0);
-    rotateYTarget.set(0);
-  };
+  const [dragOver, setDragOver] = useState(false);
 
   return (
     <motion.article
+      ref={setCardRef}
       data-cursor="view"
-      initial={reduce ? false : { y: 16, clipPath: "inset(0 0 100% 0 round 18px)" }}
-      whileInView={{ y: 0, clipPath: "inset(0 0 0 0 round 18px)" }}
+      initial={reduce ? false : { y: 14, clipPath: "inset(0 0 100% 0 round 22px)" }}
+      whileInView={{ y: 0, clipPath: "inset(0 0 0 0 round 22px)" }}
       viewport={{ once: true, margin: "-5% 0px -10% 0px" }}
-      transition={reduce ? { duration: 0 } : { duration: 0.72, delay: Math.min(index * 0.05, 0.2), ease: EASE_OUT }}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-      style={reduce ? undefined : { rotateX, rotateY, transformPerspective: 1100 }}
-      className="portfolio-card group relative overflow-hidden p-0 transition-shadow duration-300 hover:shadow-[0_24px_64px_-36px_rgba(28,28,28,0.32)]"
+      transition={reduce ? { duration: 0 } : { duration: 0.66, delay: Math.min(index * 0.04, 0.16), ease: EASE_OUT }}
+      onPointerEnter={(event) => { if (event.pointerType === "mouse") setDragOver(true); }}
+      onPointerLeave={() => setDragOver(false)}
+      className={`case-stack-card ${isActive ? "is-active" : ""} ${isOpen ? "is-open" : ""} ${dragOver ? "is-hovered" : ""}`}
     >
       <button
+        ref={setTriggerRef}
         type="button"
         id={`case-study-trigger-${study.id}`}
         aria-expanded={isOpen}
         aria-controls={`case-study-details-${study.id}`}
         onClick={onToggle}
-        className="relative flex w-full cursor-pointer flex-col p-5 text-left sm:p-6"
+        className="case-study-trigger"
       >
-        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-lime transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
-        <span className="flex w-full items-start justify-between gap-4">
-          <span className="text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-muted-ink">
-            {String(index + 1).padStart(2, "0")} / {study.subtitle}
-          </span>
+        <span className="case-study-topline">
+          <span>{String(index + 1).padStart(2, "0")} / {study.subtitle}</span>
           <Mark open={isOpen} />
         </span>
-        <span className="mt-5 block text-[1.35rem] font-semibold leading-tight tracking-[-0.055em] text-ink sm:text-[1.55rem]">
-          {study.title}
+        <span className="case-study-title" role="heading" aria-level={3}>{study.title}</span>
+        <span className="case-study-period">
+          {PROJECT_PERIODS[study.id] ? `${study.subtitle} · ${PROJECT_PERIODS[study.id]}` : study.subtitle}
         </span>
-        <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.72rem] font-medium text-muted-ink">
-          <span>{study.subtitle}</span>
-          {PROJECT_PERIODS[study.id] && <span aria-label="Role period">· {PROJECT_PERIODS[study.id]}</span>}
-        </span>
-        <span className="mt-5 block w-full border-t border-hairline pt-4 text-[0.82rem] leading-relaxed text-ink">
-          {study.outcomes[0]}
-        </span>
-        <span className="mt-4 inline-flex items-center gap-2 text-[0.72rem] font-semibold text-ink">
-          {isOpen ? "Collapse Details" : "Expand Details"}
-          <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-        </span>
+        <span className="case-study-outcome">{study.outcomes[0]}</span>
+        <span className="case-study-expand">{isOpen ? "Collapse details" : "Expand details"} <span aria-hidden="true">→</span></span>
+        <span className="case-study-watermark" aria-hidden="true">{PROJECT_WORLDS[study.id].mark}</span>
       </button>
 
       <motion.div
@@ -140,100 +371,47 @@ function CaseRow({
           reduce
             ? { duration: 0 }
             : {
-                height: { duration: 0.52, ease: EASE_IO },
-                opacity: { duration: isOpen ? 0.4 : 0.2, ease: EASE_OUT },
+                height: { duration: 0.48, ease: EASE_IO },
+                opacity: { duration: isOpen ? 0.36 : 0.18, ease: EASE_OUT },
               }
         }
-        className="portfolio-collapse-panel overflow-hidden"
+        className="case-study-details overflow-hidden"
         aria-hidden={!isOpen}
+        inert={!isOpen}
       >
-        <div className="grid gap-x-10 gap-y-8 px-5 pb-6 sm:px-6 lg:grid-cols-2">
-          {/* left column — brief */}
-          <div className="flex flex-col gap-7">
-            <Field label="Context & Objective">
-              <p className="font-body text-[0.98rem] leading-relaxed text-ink">
-                {study.context}
-              </p>
-            </Field>
+        <div className="case-study-details-inner">
+          <Field label="Context & Objective">
+            <p>{study.context}</p>
+          </Field>
 
-            <Field label="Scope of Engagement">
-              <ul className="flex flex-col">
-                {study.scope.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-baseline gap-3 border-b border-hairline py-2.5 last:border-b-0"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mt-[0.45em] h-[5px] w-[5px] shrink-0 rotate-45 bg-terracotta/70"
-                    />
-                    <span className="font-body text-[0.9rem] leading-snug text-muted-ink">
-                      {item}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Field>
+          <Field label="Scope of Engagement">
+            <ul className="case-detail-list">
+              {study.scope.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          </Field>
 
-            <Field label="Technical Stack & Core Tools">
-              <div className="flex flex-wrap gap-2">
-                {study.tools.map((tool) => (
-                  <span
-                    key={tool}
-                    className="border border-hairline px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-ink transition-colors duration-300 hover:border-terracotta hover:text-terracotta"
-                  >
-                    {tool}
-                  </span>
-                ))}
-              </div>
-            </Field>
-          </div>
+          <Field label="Strategic Interventions">
+            <ol className="case-intervention-list">
+              {study.interventions.map((item, interventionIndex) => (
+                <li key={item}>
+                  <span>{String(interventionIndex + 1).padStart(2, "0")}</span>
+                  <p>{item}</p>
+                </li>
+              ))}
+            </ol>
+          </Field>
 
-          {/* right column — work and result */}
-          <div className="flex flex-col gap-7">
-            <Field label="Strategic Interventions">
-              <ol className="flex flex-col gap-5">
-                {study.interventions.map((item, i) => (
-                  <li key={item} className="grid grid-cols-[2.5rem_1fr] gap-4">
-                    <span className="font-serif text-[1.6rem] leading-none text-terracotta/35 tnum">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <p className="font-body text-[0.99rem] leading-relaxed text-ink">
-                      {item}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </Field>
-
-            <div className="dark-band rounded-[18px] bg-deep-charcoal px-5 py-6 text-white sm:px-6">
-              <p className="eyebrow text-white/70">Measurable Outcomes</p>
-              <ul className="mt-5 flex flex-col gap-4">
-                {study.outcomes.map((item, i) => (
-                  <li key={item} className="flex gap-4">
-                    <motion.span
-                      aria-hidden="true"
-                      className="mt-1 w-[2px] shrink-0 origin-top bg-lime"
-                      initial={false}
-                      animate={{ scaleY: isOpen ? 1 : 0 }}
-                      transition={
-                        reduce
-                          ? { duration: 0 }
-                          : {
-                              duration: 0.5,
-                              delay: isOpen ? 0.18 + i * 0.07 : 0,
-                              ease: EASE_OUT,
-                            }
-                      }
-                      style={{ alignSelf: "stretch" }}
-                    />
-                    <p className="font-body text-[0.97rem] leading-relaxed text-cream">
-                      {item}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+          <Field label="Technical Stack & Core Tools">
+            <div className="case-tool-tags">
+              {study.tools.map((tool) => <span key={tool}>{tool}</span>)}
             </div>
+          </Field>
+
+          <div className="case-outcomes">
+            <p className="eyebrow">Measurable Outcomes</p>
+            <ul>
+              {study.outcomes.map((item) => <li key={item}>{item}</li>)}
+            </ul>
           </div>
         </div>
       </motion.div>
@@ -241,16 +419,10 @@ function CaseRow({
   );
 }
 
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3">
-      <p className="eyebrow">{label}</p>
+    <div className="case-detail-field">
+      <h4>{label}</h4>
       {children}
     </div>
   );

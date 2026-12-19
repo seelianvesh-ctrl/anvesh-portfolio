@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { motion } from "motion/react";
+import { ArrowRight } from "lucide-react";
 import SectionHeader from "./ui/SectionHeader";
-import { DUR, EASE_OUT, usePrefersReducedMotion } from "../lib/motion";
+import { EASE_OUT, usePrefersReducedMotion } from "../lib/motion";
 
 const STEPS = [
   {
@@ -37,53 +39,83 @@ const STEPS = [
 
 export default function OperatingSystem() {
   const reduce = usePrefersReducedMotion();
+  const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <section id="operating-system" className="border-t border-hairline bg-band">
-      <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
+    <section id="operating-system" className="blueprint-section border-t border-hairline-dark bg-deep-charcoal text-cream">
+      <div className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <SectionHeader
           folio="05"
-          eyebrow="Operating System"
+          eyebrow="Operating System / Five Cumulative Phases"
           title="The Growth Blueprint"
-          intro="I implement a five-phase logical protocol to identify bottlenecked conversion paths, eliminate redundant ad expenditures, and conduct attribution clean-up and incrementality testing."
+          intro="A practical sequence for finding the bottleneck, improving the measurement layer and deciding what the evidence supports next."
+          tone="dark"
         />
 
-        <div className="relative mt-12 xl:mt-14">
-          <motion.span
-            aria-hidden="true"
-            className="process-connector absolute left-[9%] right-[9%] top-[27px] hidden h-px origin-left bg-ink/15 xl:block"
-            initial={reduce ? false : { scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, margin: "-10% 0px" }}
-            transition={reduce ? { duration: 0 } : { duration: 1.1, ease: EASE_OUT }}
-          />
+        <div className="blueprint-panel mt-11 sm:mt-14">
+          <div className="blueprint-panel-heading">
+            <div>
+              <p className="eyebrow text-lime">The work builds in sequence</p>
+              <h3 className="mt-3 text-[clamp(1.3rem,2.5vw,2rem)] font-semibold leading-tight tracking-[-0.055em] text-cream">
+                Diagnose. Prove. Improve. Repeat.
+              </h3>
+            </div>
+            <p className="blueprint-panel-intro">
+              Selecting a phase highlights its place in the plan; it does not imply a guaranteed outcome.
+            </p>
+          </div>
 
-          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {STEPS.map((step, index) => (
-              <motion.li
-                key={step.number}
-                initial={reduce ? false : { y: 18, clipPath: "inset(0 0 100% 0 round 18px)" }}
-                whileInView={{ y: 0, clipPath: "inset(0 0 0 0 round 18px)" }}
-                viewport={{ once: true, margin: "-6% 0px -8% 0px" }}
-                transition={reduce ? { duration: 0 } : { duration: DUR.base, ease: EASE_OUT, delay: index * 0.055 }}
-                className="portfolio-card relative z-[1] flex min-h-[260px] flex-col p-5 sm:p-6"
-              >
-                <div className="mb-7 flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full border border-black/[0.08] bg-white text-[0.72rem] font-semibold text-ink tnum">
-                    {step.number}
-                  </span>
-                  <span className="h-px flex-1 bg-hairline xl:hidden" />
-                  <span className="hidden h-2.5 w-2.5 rounded-full bg-lime ring-1 ring-ink/15 xl:block" aria-hidden="true" />
-                </div>
-                <h3 className="text-[1.04rem] font-semibold leading-snug tracking-[-0.045em] text-ink sm:text-[1.12rem]">
-                  {step.title}
-                </h3>
-                <p className="mt-3 text-[0.82rem] leading-relaxed text-muted-ink">
-                  {step.description}
-                </p>
-              </motion.li>
-            ))}
+          <div className="blueprint-progress-wrap" aria-hidden="true">
+            <div className="blueprint-progress-track">
+              <span
+                className="blueprint-progress-fill"
+                style={{ width: `${(activeIndex / (STEPS.length - 1)) * 100}%` }}
+              />
+            </div>
+          </div>
+
+          <ol className="blueprint-steps" aria-label="Five cumulative growth phases">
+            {STEPS.map((step, index) => {
+              const isSelected = activeIndex === index;
+              const isIncluded = index <= activeIndex;
+              return (
+                <motion.li
+                  key={step.number}
+                  className={`blueprint-step ${isSelected ? "is-selected" : ""} ${isIncluded ? "is-included" : ""}`}
+                  initial={reduce ? false : { y: 14, opacity: 1, clipPath: "inset(0 0 100% 0 round 18px)" }}
+                  whileInView={{ y: 0, opacity: 1, clipPath: "inset(0 0 0 0 round 18px)" }}
+                  viewport={{ once: true, margin: "-6% 0px -8% 0px" }}
+                  transition={reduce ? { duration: 0 } : { duration: 0.56, ease: EASE_OUT, delay: index * 0.045 }}
+                >
+                  <button
+                    type="button"
+                    className="blueprint-step-button"
+                    aria-pressed={isSelected}
+                    aria-label={`Phase ${step.number}: ${step.title}${isIncluded ? ", included up to the selected phase" : ", later in the sequence"}`}
+                    onClick={() => setActiveIndex(index)}
+                  >
+                    <span className="blueprint-step-number">{step.number}</span>
+                    <span className="blueprint-step-copy">
+                      <span className="blueprint-stage">Phase {step.number}</span>
+                      <strong role="heading" aria-level={4}>{step.title}</strong>
+                      <span>{step.description}</span>
+                    </span>
+                    <span className="blueprint-step-status" aria-hidden="true">
+                      {isSelected ? "Selected" : isIncluded ? "In sequence" : "Next"}
+                    </span>
+                  </button>
+                  {index < STEPS.length - 1 && <ArrowRight className="blueprint-step-arrow" aria-hidden="true" />}
+                </motion.li>
+              );
+            })}
           </ol>
+
+          <p className="blueprint-status" aria-live="polite" aria-atomic="true">
+            Phase {STEPS[activeIndex].number} of {STEPS.length}: {STEPS[activeIndex].title}
+          </p>
+          <p className="blueprint-cumulative-note">
+            All five phases stay visible. Earlier steps remain part of the system as the focus moves forward.
+          </p>
         </div>
       </div>
     </section>
