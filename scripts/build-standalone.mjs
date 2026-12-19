@@ -2,10 +2,9 @@
  * Builds a single self-contained HTML file of the homepage — for offline review
  * or for sharing a preview when a live link is not available.
  *
- * Everything the page needs is inlined: the bundle as a classic script (so it
- * runs from file:// without module/CORS restrictions), the stylesheet, and the
- * portrait as a data URI. Remote assets (fonts, brand marks) load when online
- * and degrade gracefully when not.
+ * Local page assets are inlined: the bundle as a classic script (so it runs
+ * from file:// without module/CORS restrictions), the stylesheet, portrait,
+ * and company marks. Remote fonts and analytics degrade gracefully offline.
  *
  *   npm run build:standalone  ->  anvesh-seeli-preview.html
  */
@@ -62,10 +61,32 @@ const portrait = fs
 const dataUri = `data:image/jpeg;base64,${portrait}`;
 const portraitRef = '"/anvesh-seeli.jpg"';
 
-assert("portrait referenced exactly once in the bundle", js.split(portraitRef).length === 2);
+assert("portrait referenced exactly twice in the bundle", js.split(portraitRef).length === 3);
 js = js.replaceAll(portraitRef, JSON.stringify(dataUri));
 assert("portrait inlined into the bundle", js.includes(dataUri));
 assert("no raw portrait path left in the bundle", !js.includes(portraitRef));
+
+// Company logos are local assets too. Inline each referenced mark so the
+// standalone page has no broken /brand-logos paths when opened from file://.
+const logoDir = path.join(root, "public", "brand-logos");
+const logoFiles = fs.readdirSync(logoDir).filter((file) => /\.(png|jpe?g|webp|svg)$/i.test(file));
+for (const file of logoFiles) {
+  const reference = `"/brand-logos/${file}"`;
+  if (!js.includes(reference)) continue;
+  const extension = path.extname(file).toLowerCase();
+  const mime = extension === ".svg"
+    ? "image/svg+xml"
+    : extension === ".jpg" || extension === ".jpeg"
+      ? "image/jpeg"
+      : extension === ".webp"
+        ? "image/webp"
+        : "image/png";
+  const logoData = fs.readFileSync(path.join(logoDir, file)).toString("base64");
+  const logoUri = `data:${mime};base64,${logoData}`;
+  js = js.replaceAll(reference, JSON.stringify(logoUri));
+  assert(`company mark inlined: ${file}`, js.includes(logoUri));
+  assert(`no raw company mark path left: ${file}`, !js.includes(reference));
+}
 
 // ---------------------------------------------------------------------------
 // 2. Escape any "</script" inside the bundle so it cannot close the tag early.
@@ -135,5 +156,5 @@ const kb = (bytes) => `${(bytes / 1024).toFixed(0)} kB`;
 console.log(`wrote ${path.relative(root, target)} (${kb(html.length)})`);
 console.log("  stylesheet inlined");
 console.log("  bundle inlined after #root");
-console.log("  portrait inlined as a data URI");
+console.log("  portrait and company marks inlined as data URIs");
 console.log("  head, JSON-LD and analytics untouched");

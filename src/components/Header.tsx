@@ -15,7 +15,7 @@ const NAV = [
   { id: "about", label: "About" },
   { id: "work", label: "Work" },
   { id: "capabilities", label: "Capabilities" },
-  { id: "operating-system", label: "Process" },
+  { id: "operating-system", label: "Blueprint" },
   { id: "services", label: "Services" },
   { id: "timeline", label: "Timeline" },
   { id: "credentials", label: "Credentials" },
@@ -24,16 +24,21 @@ const NAV = [
   { id: "contact", label: "Contact" },
 ];
 
-const DESKTOP_NAV_IDS = new Set([
-  "about",
-  "work",
-  "capabilities",
-  "operating-system",
-  "services",
-  "growth-notes",
-  "contact",
-]);
-const DESKTOP_NAV = NAV.filter((item) => DESKTOP_NAV_IDS.has(item.id));
+const DESKTOP_NAV = [
+  { id: "work", label: "Work" },
+  { id: "operating-system", label: "Blueprint" },
+  { id: "timeline", label: "Timeline" },
+  { id: "services", label: "Services" },
+  { id: "contact", label: "Contact" },
+];
+
+const SECTION_TARGET: Record<string, string> = {
+  work: "case-stack-start",
+};
+
+function sectionTarget(id: string) {
+  return SECTION_TARGET[id] ?? id;
+}
 const BOOKING_URL = "https://calendly.com/seelianvesh/30min";
 
 function isUnmodifiedPrimaryClick(event: ReactMouseEvent<HTMLAnchorElement>) {
@@ -132,9 +137,9 @@ export default function Header() {
               return (
                 <a
                   key={item.id}
-                  href={`#${item.id}`}
+                  href={`#${sectionTarget(item.id)}`}
                   id={`nav-item-${item.id}`}
-                  onClick={(event) => navigateToSection(event, item.id)}
+                  onClick={(event) => navigateToSection(event, sectionTarget(item.id))}
                   aria-current={isActive ? "location" : undefined}
                   className={`relative isolate rounded-full px-2.5 py-2 text-[0.68rem] font-medium transition-colors duration-200 2xl:px-3 ${
                     isActive ? "text-ink" : "text-white/72 hover:text-white"
@@ -210,10 +215,10 @@ export default function Header() {
                 {NAV.map((item, index) => (
                   <a
                     key={item.id}
-                    href={`#${item.id}`}
+                    href={`#${sectionTarget(item.id)}`}
                     id={`mobile-nav-item-${item.id}`}
                     aria-current={active === item.id ? "location" : undefined}
-                    onClick={(event) => navigateToSection(event, item.id)}
+                    onClick={(event) => navigateToSection(event, sectionTarget(item.id))}
                     className={`flex min-h-12 items-center justify-between rounded-2xl px-4 py-3 text-[0.96rem] font-semibold tracking-[-0.04em] transition-colors ${
                       active === item.id ? "bg-lime text-ink" : "text-cream hover:bg-white/[0.08]"
                     }`}
@@ -262,7 +267,7 @@ export default function Header() {
           {NAV.map((item) => (
             <a
               key={item.id}
-              href={`#${item.id}`}
+              href={`#${sectionTarget(item.id)}`}
               className="min-h-12 rounded-2xl px-4 py-3 text-[0.94rem] font-semibold text-cream"
             >
               {item.label}

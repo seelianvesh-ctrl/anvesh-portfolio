@@ -49,7 +49,7 @@ export default function Credentials() {
   const { container, item } = useStagger(0.05);
 
   return (
-    <section id="credentials" className="border-t border-hairline">
+    <section id="credentials" className="credentials-section border-t border-hairline bg-band/55">
       <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-28 lg:px-12">
         <SectionHeader
           folio="08"
@@ -116,7 +116,7 @@ export default function Credentials() {
               {TECHNICAL_STACK.map((tool) => (
                 <span
                   key={tool}
-                  className="rounded-full border border-black/[0.06] bg-[#F7F8F4] px-3 py-1.5 text-[0.7rem] font-medium text-muted-ink transition-colors duration-200 hover:border-lime hover:bg-lime hover:text-ink"
+                  className="rounded-full border border-black/15 bg-[#F7F8F4] px-3 py-1.5 text-[0.7rem] font-semibold text-ink transition-colors duration-200 hover:border-ink hover:bg-lime hover:text-ink"
                 >
                   {tool}
                 </span>
