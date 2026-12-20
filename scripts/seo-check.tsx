@@ -14,6 +14,17 @@ import { CASE_STUDIES, FAQS } from "../src/data";
 
 const html = renderToStaticMarkup(<App />);
 
+const brandStripIndex = html.indexOf('id="brand-logos-container"');
+const entitySectionIndex = html.indexOf('<section id="about-anvesh-seeli"');
+const thesisSectionIndex = html.indexOf('<section id="about"');
+const narrativeOrderIsCorrect =
+  brandStripIndex >= 0 &&
+  brandStripIndex < entitySectionIndex &&
+  entitySectionIndex < thesisSectionIndex;
+if (!narrativeOrderIsCorrect) {
+  throw new Error("Homepage order must be BrandStrip → Entity Profile → Growth Thesis");
+}
+
 const mustInclude = [
   // hero + copy fidelity
   "Performance Marketing &amp; Growth",

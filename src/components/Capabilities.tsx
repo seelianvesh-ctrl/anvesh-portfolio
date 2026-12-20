@@ -64,7 +64,7 @@ export default function Capabilities() {
     <section id="capabilities" className="capabilities-section border-t border-hairline-dark bg-deep-charcoal text-cream">
       <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-24 lg:px-12 lg:py-28">
         <SectionHeader
-          folio="03"
+          folio="04"
           eyebrow="Capabilities / the growth loop"
           title="A connected engine for growth."
           intro="Acquisition finds customers. Measurement proves what changed. Lifecycle and commerce let the team scale what earns its place."

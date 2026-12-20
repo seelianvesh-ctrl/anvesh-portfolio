@@ -15,7 +15,7 @@ export default function About() {
       <div className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         <div className="growth-equation-panel">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="eyebrow text-lime">01 / The growth equation</p>
+            <p className="eyebrow text-lime">02 / The growth equation</p>
             <span className="equation-note">A system, not a single channel</span>
           </div>
 
@@ -68,7 +68,7 @@ export default function About() {
         <div className="thesis-narrative mx-auto mt-14 grid max-w-[1220px] gap-7 lg:mt-20 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
           <div>
             <div className="flex items-center gap-3">
-              <span className="folio text-lime">01</span>
+              <span className="folio text-lime">02</span>
               <span className="h-px w-8 bg-lime" aria-hidden="true" />
               <p className="eyebrow">Strategic Thesis</p>
             </div>
