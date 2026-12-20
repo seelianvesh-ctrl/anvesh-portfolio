@@ -156,10 +156,10 @@ export default function Hero() {
             </div>
             <div className="hero-portrait-frame">
               <img
-                src="/anvesh-seeli.jpg"
+                src="/anvesh-seeli-hero.webp"
                 alt="Anvesh Seeli, performance marketing and growth consultant"
-                width={400}
-                height={400}
+                width={1086}
+                height={1448}
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"

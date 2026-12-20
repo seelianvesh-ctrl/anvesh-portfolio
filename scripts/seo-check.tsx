@@ -207,6 +207,12 @@ const missingBrandLogos = brandLogoFiles.filter(
 if (missingBrandLogos.length) {
   missing.push(`brand logos missing from local assets or homepage markup:\n  ${missingBrandLogos.join("\n  ")}`);
 }
+if (
+  !existsSync(path.join(publicDir, "anvesh-seeli-hero.webp")) ||
+  !html.includes('src="/anvesh-seeli-hero.webp"')
+) {
+  missing.push("homepage hero must use the local high-resolution portrait asset");
+}
 if (!html.includes('class="dominos-wordmark"') || !html.includes("Domino&#x27;s")) {
   missing.push("Domino's brand ribbon should show its name as text alongside the logo");
 }
