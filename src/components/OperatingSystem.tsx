@@ -45,7 +45,7 @@ export default function OperatingSystem() {
     <section id="operating-system" className="blueprint-section border-t border-hairline-dark bg-deep-charcoal text-cream">
       <div className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <SectionHeader
-          folio="05"
+          folio="04"
           eyebrow="Operating System / Five Cumulative Phases"
           title="The Growth Blueprint"
           intro="A practical sequence for finding the bottleneck, improving the measurement layer and deciding what the evidence supports next."
