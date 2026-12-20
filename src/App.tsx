@@ -4,12 +4,12 @@ import type Lenis from "lenis";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
 import BrandStrip from "./components/BrandStrip";
+import EntitySection from "./components/EntitySection";
 import About from "./components/About";
 import SelectedWork from "./components/SelectedWork";
 import Capabilities from "./components/Capabilities";
 import OperatingSystem from "./components/OperatingSystem";
 import Services from "./components/Services";
-import EntitySection from "./components/EntitySection";
 import Timeline from "./components/Timeline";
 import Credentials from "./components/Credentials";
 import GrowthNotes from "./components/GrowthNotes";
@@ -29,6 +29,7 @@ import { startScrollTracking } from "./lib/scroll";
 
 const SECTION_IDS = [
   "home",
+  "about-anvesh-seeli",
   "about",
   "work",
   "capabilities",
@@ -99,12 +100,12 @@ export default function App() {
       <main id="main" tabIndex={-1}>
         <Hero />
         <BrandStrip />
+        <EntitySection />
         <About />
         <SelectedWork />
         <Capabilities />
         <OperatingSystem />
         <Services />
-        <EntitySection />
         <Timeline />
         <Credentials />
         <GrowthNotes />

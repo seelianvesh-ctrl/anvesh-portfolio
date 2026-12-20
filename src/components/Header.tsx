@@ -6,7 +6,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { useActiveSection, useScrollY } from "../lib/scroll";
 import { EASE_OUT, scrollToSection, track, usePrefersReducedMotion } from "../lib/motion";
 import Magnetic from "./ui/Magnetic";
@@ -24,7 +24,59 @@ const NAV = [
   { id: "contact", label: "Contact" },
 ];
 
-const DESKTOP_NAV = NAV;
+type DesktopDestination =
+  | { id: string; label: string; detail: string }
+  | { href: string; label: string; detail: string; anchorId?: string };
+
+type DesktopNavItem = {
+  id: string;
+  label: string;
+  activeIds?: string[];
+  children?: DesktopDestination[];
+};
+
+const DESKTOP_NAV: DesktopNavItem[] = [
+  {
+    id: "about",
+    label: "About",
+    activeIds: ["about", "about-anvesh-seeli", "timeline", "credentials"],
+    children: [
+      { id: "about-anvesh-seeli", label: "About Anvesh", detail: "Background and operating profile" },
+      { id: "timeline", label: "Career timeline", detail: "Roles, dates, and impact" },
+      { id: "credentials", label: "Education & credentials", detail: "Academic and technical foundation" },
+    ],
+  },
+  { id: "work", label: "Work" },
+  {
+    id: "capabilities",
+    label: "Capabilities",
+    activeIds: ["capabilities", "operating-system"],
+    children: [
+      { id: "operating-system", label: "Growth Blueprint", detail: "Diagnose. Prove. Improve. Repeat." },
+    ],
+  },
+  {
+    id: "services",
+    label: "Services",
+    children: [
+      { id: "service-audit", label: "Performance Marketing Audit", detail: "Find waste and unlock headroom" },
+      { id: "service-sprint", label: "Growth Strategy Sprint", detail: "Build a focused 90-day plan" },
+      { id: "service-measurement", label: "Measurement & Attribution Audit", detail: "Make the numbers trustworthy" },
+      { id: "service-fractional", label: "Fractional Performance Support", detail: "Add senior growth capacity" },
+    ],
+  },
+  {
+    id: "growth-notes",
+    label: "Insights",
+    activeIds: ["growth-notes", "faq"],
+    children: [
+      { id: "growth-notes", label: "Growth Notes", detail: "Short operator perspectives" },
+      { href: "/articles/", anchorId: "nav-item-articles", label: "Articles", detail: "Field notes and practical guides" },
+      { id: "faq", label: "FAQs", detail: "Answers about scope and fit" },
+    ],
+  },
+  { id: "contact", label: "Contact" },
+];
 
 const SECTION_TARGET: Record<string, string> = {
   work: "case-stack-start",
@@ -54,6 +106,7 @@ function PresenceAwareNav(props: ComponentProps<typeof motion.nav>) {
 export default function Header() {
   const reduce = usePrefersReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openDesktopMenu, setOpenDesktopMenu] = useState<string | null>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const active = useActiveSection();
   const y = useScrollY();
@@ -68,6 +121,7 @@ export default function Header() {
       menuToggleRef.current?.focus();
     };
     const onResize = () => {
+      setOpenDesktopMenu(null);
       if (window.matchMedia("(min-width: 1024px)").matches) setMenuOpen(false);
     };
 
@@ -79,6 +133,12 @@ export default function Header() {
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    const closeDesktopMenu = () => setOpenDesktopMenu(null);
+    window.addEventListener("resize", closeDesktopMenu, { passive: true });
+    return () => window.removeEventListener("resize", closeDesktopMenu);
+  }, []);
+
   const navigateToSection = (event: ReactMouseEvent<HTMLAnchorElement>, id: string) => {
     if (!isUnmodifiedPrimaryClick(event)) return;
 
@@ -86,6 +146,7 @@ export default function Header() {
     // is unavailable. The custom scroll is only an enhancement to a real link.
     if (!scrollToSection(id)) return;
     event.preventDefault();
+    setOpenDesktopMenu(null);
 
     if (menuOpen) {
       setMenuOpen(false);
@@ -95,6 +156,7 @@ export default function Header() {
 
   const closeMenuAndRestoreFocus = () => {
     setMenuOpen(false);
+    setOpenDesktopMenu(null);
     window.requestAnimationFrame(() => menuToggleRef.current?.focus());
   };
 
@@ -127,40 +189,117 @@ export default function Header() {
 
           <nav className="site-primary-nav hidden items-center gap-0.5 rounded-full p-1 lg:flex" aria-label="Primary">
             {DESKTOP_NAV.map((item) => {
-              const isActive = active === item.id;
+              const isActive = item.activeIds?.includes(active) ?? active === item.id;
+              const isOpen = openDesktopMenu === item.id;
+              const submenuId = `desktop-submenu-${item.id}`;
+
               return (
-                <a
+                <div
                   key={item.id}
-                  href={`#${sectionTarget(item.id)}`}
-                  id={`nav-item-${item.id}`}
-                  onClick={(event) => navigateToSection(event, sectionTarget(item.id))}
-                  aria-current={isActive ? "location" : undefined}
-                  className={`relative isolate rounded-full px-2.5 py-2 text-[0.68rem] font-medium transition-colors duration-200 2xl:px-3 ${
-                    isActive ? "text-ink" : "text-white/72 hover:text-white"
-                  }`}
+                  className={`site-nav-item ${isOpen ? "is-open" : ""}`}
+                  onMouseEnter={() => {
+                    if (item.children) setOpenDesktopMenu(item.id);
+                  }}
+                  onMouseLeave={(event) => {
+                    if (!event.currentTarget.contains(document.activeElement)) {
+                      setOpenDesktopMenu((current) => current === item.id ? null : current);
+                    }
+                  }}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                      setOpenDesktopMenu((current) => current === item.id ? null : current);
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Escape" || !isOpen) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setOpenDesktopMenu(null);
+                    event.currentTarget.querySelector<HTMLButtonElement>(".site-nav-toggle")?.focus();
+                  }}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="active-nav-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-lime"
-                      transition={
-                        reduce
-                          ? { duration: 0 }
-                          : { type: "spring", stiffness: 390, damping: 32, mass: 0.6 }
-                      }
-                    />
+                  <div className={`site-nav-trigger ${isActive ? "is-current" : ""}`}>
+                    {isActive && (
+                      <motion.span
+                        layoutId="active-nav-pill"
+                        className="site-nav-active-pill"
+                        transition={
+                          reduce
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 390, damping: 32, mass: 0.6 }
+                        }
+                      />
+                    )}
+                    <a
+                      href={`#${sectionTarget(item.id)}`}
+                      id={`nav-item-${item.id}`}
+                      onClick={(event) => navigateToSection(event, sectionTarget(item.id))}
+                      aria-current={isActive ? "location" : undefined}
+                      className="site-nav-link"
+                    >
+                      {item.label}
+                    </a>
+                    {item.children && (
+                      <button
+                        type="button"
+                        id={`desktop-nav-toggle-${item.id}`}
+                        className="site-nav-toggle"
+                        aria-label={`${isOpen ? "Close" : "Open"} ${item.label} subsections`}
+                        aria-expanded={isOpen}
+                        aria-controls={submenuId}
+                        onClick={() => setOpenDesktopMenu((current) => current === item.id ? null : item.id)}
+                      >
+                        <ChevronDown size={12} strokeWidth={2} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+
+                  {item.children && (
+                    <div
+                      id={submenuId}
+                      className="site-desktop-dropdown"
+                      role="group"
+                      aria-label={`${item.label} subsections`}
+                      aria-hidden={!isOpen}
+                      inert={!isOpen}
+                    >
+                      <div className="site-desktop-dropdown-surface">
+                        <p className="site-dropdown-eyebrow">Explore {item.label}</p>
+                        {item.children.map((destination) => {
+                          const isSection = "id" in destination;
+                          const destinationId = isSection ? destination.id : undefined;
+                          const href = isSection
+                            ? `#${sectionTarget(destination.id)}`
+                            : destination.href;
+                          const handleClick = isSection
+                            ? (event: ReactMouseEvent<HTMLAnchorElement>) => navigateToSection(event, sectionTarget(destination.id))
+                            : () => setOpenDesktopMenu(null);
+
+                          return (
+                            <a
+                              key={isSection ? destination.id : destination.href}
+                              id={isSection
+                                ? `desktop-subitem-${item.id}-${destination.id}`
+                                : destination.anchorId ?? `desktop-subitem-${item.id}-link`}
+                              href={href}
+                              aria-current={isSection && active === destination.id ? "location" : undefined}
+                              onClick={handleClick}
+                              className="site-desktop-dropdown-link"
+                            >
+                              <span className="site-dropdown-copy">
+                                <strong>{destination.label}</strong>
+                                <small>{destination.detail}</small>
+                              </span>
+                              <ArrowRight className="site-dropdown-arrow" size={14} aria-hidden="true" />
+                            </a>
+                          );
+                        })}
+                      </div>
+                    </div>
                   )}
-                  {item.label}
-                </a>
+                </div>
               );
             })}
-            <a
-              href="/articles/"
-              id="nav-item-articles"
-              className="rounded-full px-2.5 py-2 text-[0.68rem] font-medium text-white/72 transition-colors hover:text-white 2xl:px-3"
-            >
-              Articles
-            </a>
           </nav>
 
           <div className="site-header-cta hidden shrink-0 lg:block">
@@ -206,23 +345,29 @@ export default function Header() {
               className="site-mobile-nav pointer-events-auto mt-2 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-[24px] border p-3 shadow-[0_24px_64px_-32px_rgba(0,0,0,0.65)] lg:hidden"
             >
               <div className="flex flex-col">
-                {NAV.map((item, index) => (
-                  <a
-                    key={item.id}
-                    href={`#${sectionTarget(item.id)}`}
-                    id={`mobile-nav-item-${item.id}`}
-                    aria-current={active === item.id ? "location" : undefined}
-                    onClick={(event) => navigateToSection(event, sectionTarget(item.id))}
-                    className={`flex min-h-12 items-center justify-between rounded-2xl px-4 py-3 text-[0.96rem] font-semibold tracking-[-0.04em] transition-colors ${
-                      active === item.id ? "bg-lime text-ink" : "text-cream hover:bg-white/[0.08]"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    <span className="text-[0.66rem] font-semibold tracking-[0.08em] opacity-60">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </a>
-                ))}
+                {NAV.map((item, index) => {
+                  const isActive = item.id === "about"
+                    ? active === "about" || active === "about-anvesh-seeli"
+                    : active === item.id;
+
+                  return (
+                    <a
+                      key={item.id}
+                      href={`#${sectionTarget(item.id)}`}
+                      id={`mobile-nav-item-${item.id}`}
+                      aria-current={isActive ? "location" : undefined}
+                      onClick={(event) => navigateToSection(event, sectionTarget(item.id))}
+                      className={`flex min-h-12 items-center justify-between rounded-2xl px-4 py-3 text-[0.96rem] font-semibold tracking-[-0.04em] transition-colors ${
+                        isActive ? "bg-lime text-ink" : "text-cream hover:bg-white/[0.08]"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <span className="text-[0.66rem] font-semibold tracking-[0.08em] opacity-60">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </a>
+                  );
+                })}
                 <a
                   href="/articles/"
                   id="mobile-nav-item-articles"
