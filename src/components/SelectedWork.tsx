@@ -184,7 +184,7 @@ export default function SelectedWork() {
     <section id="work" className="selected-work-section border-t border-hairline-dark bg-deep-charcoal text-cream">
       <div className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <SectionHeader
-          folio="04"
+          folio="02"
           eyebrow="Selected Work"
           title="Case studies & strategic outcomes"
           intro="Five engagements, with the context, scope, interventions, tools and outcomes kept together in each case file."

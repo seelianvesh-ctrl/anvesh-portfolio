@@ -28,7 +28,7 @@ export default function EntitySection() {
     <section id="about-anvesh-seeli" className="entity-section border-t border-hairline bg-band/70">
       <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-24 lg:px-12 lg:py-28">
         <div className="section-kicker mb-9 flex items-center gap-3">
-          <span className="folio">02</span>
+          <span className="folio">06</span>
           <span className="h-px w-8 bg-lime" aria-hidden="true" />
           <p className="eyebrow">About / operating profile</p>
         </div>

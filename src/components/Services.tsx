@@ -24,7 +24,7 @@ export default function Services() {
     <section id="services" className="services-section border-t border-hairline bg-paper">
       <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 md:py-24 lg:px-12 lg:py-28">
         <SectionHeader
-          folio="06"
+          folio="05"
           eyebrow="Services / choose an engagement"
           title="The right help for the next move."
           intro="Start with the business question. Each engagement has a defined focus, concrete deliverables and a direct way to ask about fit."

@@ -3,13 +3,13 @@ import { ReactLenis, type LenisRef } from "lenis/react";
 import type Lenis from "lenis";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
-import About from "./components/About";
-import EntitySection from "./components/EntitySection";
 import BrandStrip from "./components/BrandStrip";
+import About from "./components/About";
 import SelectedWork from "./components/SelectedWork";
 import Capabilities from "./components/Capabilities";
 import OperatingSystem from "./components/OperatingSystem";
 import Services from "./components/Services";
+import EntitySection from "./components/EntitySection";
 import Timeline from "./components/Timeline";
 import Credentials from "./components/Credentials";
 import GrowthNotes from "./components/GrowthNotes";
@@ -100,11 +100,11 @@ export default function App() {
         <Hero />
         <BrandStrip />
         <About />
-        <EntitySection />
         <SelectedWork />
         <Capabilities />
         <OperatingSystem />
         <Services />
+        <EntitySection />
         <Timeline />
         <Credentials />
         <GrowthNotes />
