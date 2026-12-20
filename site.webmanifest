@@ -4,8 +4,8 @@
   "description": "Performance Marketing & Growth Consultant",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F3EC",
-  "theme_color": "#25201B",
+  "background_color": "#111711",
+  "theme_color": "#111711",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
