@@ -24,13 +24,7 @@ const NAV = [
   { id: "contact", label: "Contact" },
 ];
 
-const DESKTOP_NAV = [
-  { id: "work", label: "Work" },
-  { id: "operating-system", label: "Blueprint" },
-  { id: "timeline", label: "Timeline" },
-  { id: "services", label: "Services" },
-  { id: "contact", label: "Contact" },
-];
+const DESKTOP_NAV = NAV;
 
 const SECTION_TARGET: Record<string, string> = {
   work: "case-stack-start",
@@ -74,7 +68,7 @@ export default function Header() {
       menuToggleRef.current?.focus();
     };
     const onResize = () => {
-      if (window.matchMedia("(min-width: 1280px)").matches) setMenuOpen(false);
+      if (window.matchMedia("(min-width: 1024px)").matches) setMenuOpen(false);
     };
 
     document.addEventListener("keydown", onKey);
@@ -131,7 +125,7 @@ export default function Header() {
             </span>
           </a>
 
-          <nav className="site-primary-nav hidden items-center gap-0.5 rounded-full p-1 xl:flex" aria-label="Primary">
+          <nav className="site-primary-nav hidden items-center gap-0.5 rounded-full p-1 lg:flex" aria-label="Primary">
             {DESKTOP_NAV.map((item) => {
               const isActive = active === item.id;
               return (
@@ -169,7 +163,7 @@ export default function Header() {
             </a>
           </nav>
 
-          <div className="hidden shrink-0 xl:block">
+          <div className="site-header-cta hidden shrink-0 lg:block">
             <Magnetic>
               <a
                 href={BOOKING_URL}
@@ -193,7 +187,7 @@ export default function Header() {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? "mobile-navigation" : undefined}
-            className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/[0.08] text-cream transition-colors hover:border-lime hover:bg-lime hover:text-ink xl:hidden"
+            className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/[0.08] text-cream transition-colors hover:border-lime hover:bg-lime hover:text-ink lg:hidden"
           >
             {menuOpen ? <X size={19} strokeWidth={1.8} /> : <Menu size={19} strokeWidth={1.8} />}
           </button>
@@ -209,7 +203,7 @@ export default function Header() {
               animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0 0 round 24px)" }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, clipPath: "inset(0 0 100% 0 round 24px)" }}
               transition={reduce ? { duration: 0 } : { duration: 0.3, ease: EASE_OUT }}
-              className="site-mobile-nav pointer-events-auto mt-2 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-[24px] border p-3 shadow-[0_24px_64px_-32px_rgba(0,0,0,0.65)] xl:hidden"
+              className="site-mobile-nav pointer-events-auto mt-2 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-[24px] border p-3 shadow-[0_24px_64px_-32px_rgba(0,0,0,0.65)] lg:hidden"
             >
               <div className="flex flex-col">
                 {NAV.map((item, index) => (
