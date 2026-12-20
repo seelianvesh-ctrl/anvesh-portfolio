@@ -258,6 +258,27 @@ textarea:focus-visible {
   -webkit-overflow-scrolling: touch;
 }
 
+@media (min-width: 1024px) and (max-width: 1215px) {
+  .site-header-bar {
+    gap: 0.5rem;
+    padding-inline: 0.85rem;
+  }
+
+  .site-primary-nav {
+    gap: 0;
+  }
+
+  .site-primary-nav > a {
+    padding-inline: 0.35rem;
+    font-size: 0.62rem;
+  }
+
+  .site-header-cta .portfolio-lime-button {
+    gap: 0.4rem;
+    padding-inline: 0.7rem;
+  }
+}
+
 /* Keyboard navigation stays discoverable above the fixed masthead. */
 .skip-link {
   position: fixed;
@@ -284,7 +305,7 @@ textarea:focus-visible {
   display: none;
 }
 
-@media (max-width: 1279px) {
+@media (max-width: 1023px) {
   html.no-js .no-js-mobile-navigation {
     display: flex;
   }
