@@ -1710,9 +1710,11 @@ section[id] {
 
 .project-world-scene {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   min-height: clamp(300px, 38vw, 480px);
   align-items: center;
+  gap: clamp(1rem, 2.8vw, 2.4rem);
   overflow: hidden;
   margin-top: 0.8rem;
   border: 1px solid rgb(255 255 255 / 10%);
@@ -1720,7 +1722,7 @@ section[id] {
   background:
     radial-gradient(ellipse at 78% 49%, color-mix(in srgb, var(--world-accent) 88%, transparent) 0%, color-mix(in srgb, var(--world-accent) 30%, transparent) 32%, transparent 64%),
     linear-gradient(118deg, #20231f 0%, #211c1a 56%, #171b17 100%);
-  padding: clamp(1.3rem, 7vw, 5.5rem);
+  padding: clamp(1.3rem, 5vw, 4rem);
   isolation: isolate;
 }
 
@@ -1741,28 +1743,80 @@ section[id] {
 .project-world-copy {
   position: relative;
   z-index: 1;
-  max-width: min(72%, 760px);
-  padding-bottom: 1.8rem;
+  max-width: min(100%, 760px);
+  padding-bottom: 3.8rem;
+}
+
+.project-world-art {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 18px;
+  aspect-ratio: 1.49;
+  background: #171b17;
+  box-shadow: 0 24px 55px -35px rgb(0 0 0 / 82%);
+  transform: perspective(1400px) rotateY(-2deg) rotateX(1deg);
+  transform-origin: center;
+  transition: transform 260ms ease, box-shadow 260ms ease;
+}
+
+.project-world-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-world-scene:hover .project-world-art,
+.project-world-scene:focus-within .project-world-art {
+  box-shadow: 0 30px 70px -36px rgb(0 0 0 / 88%);
+  transform: perspective(1400px) rotateY(0) rotateX(0) translateY(-2px);
 }
 
 .project-world-name {
+  color: var(--page-lime);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 760;
+  line-height: 1.35;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.project-world-metric {
+  margin-top: clamp(0.65rem, 1.8vw, 1.15rem);
   color: #fffdf7;
-  font-size: clamp(2.7rem, 8vw, 7.1rem);
-  font-weight: 820;
-  line-height: 0.88;
-  letter-spacing: -0.09em;
+  font-size: clamp(3.4rem, 6.4vw, 6.6rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.84;
+  letter-spacing: -0.085em;
+  text-wrap: balance;
+}
+
+.project-world-metric-label {
+  max-width: 25ch;
+  margin-top: clamp(0.65rem, 1.4vw, 1rem);
+  color: color-mix(in srgb, var(--world-accent) 55%, #fff);
+  font-size: clamp(1.05rem, 1.9vw, 1.55rem);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
 .project-world-summary {
-  max-width: 36rem;
-  margin-top: clamp(1rem, 2.8vw, 2rem);
+  max-width: 30rem;
+  margin-top: clamp(0.85rem, 1.9vw, 1.3rem);
   color: #fffdf7;
-  font-size: clamp(0.75rem, 1.45vw, 1rem);
-  font-weight: 680;
-  line-height: 1.5;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: clamp(0.75rem, 1.2vw, 0.94rem);
+  font-weight: 500;
+  line-height: 1.55;
 }
 
 .project-world-grid {
@@ -1892,6 +1946,11 @@ section[id] {
 .case-study-stack::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background: rgb(215 255 67 / 68%);
+}
+
+.case-study-stack.is-auto-scrolling {
+  scroll-behavior: auto;
+  scroll-snap-type: none;
 }
 
 .case-study-stack.is-dragging {
@@ -3109,7 +3168,9 @@ section[id] {
   }
 
   .project-world-scene {
+    grid-template-columns: minmax(0, 1fr);
     min-height: 340px;
+    gap: 1.15rem;
     padding: 1.5rem 1.1rem 5.6rem;
   }
 
@@ -3118,15 +3179,36 @@ section[id] {
     padding-bottom: 0;
   }
 
+  .project-world-art {
+    border-radius: 14px;
+    transform: none;
+  }
+
+  .project-world-scene:hover .project-world-art,
+  .project-world-scene:focus-within .project-world-art {
+    transform: none;
+  }
+
   .project-world-name {
-    max-width: 11ch;
-    font-size: clamp(2.7rem, 12vw, 4.6rem);
+    max-width: none;
+    font-size: 0.64rem;
+  }
+
+  .project-world-metric {
+    margin-top: 0.55rem;
+    font-size: clamp(2.7rem, 11vw, 4.2rem);
+  }
+
+  .project-world-metric-label {
+    max-width: 28ch;
+    margin-top: 0.6rem;
+    font-size: clamp(1.05rem, 5.3vw, 1.4rem);
   }
 
   .project-world-summary {
-    max-width: 19rem;
-    margin-top: 1rem;
-    font-size: 0.67rem;
+    max-width: 100%;
+    margin-top: 0.85rem;
+    font-size: 0.72rem;
   }
 
   .project-world-mark {
@@ -3449,6 +3531,12 @@ section[id] {
 @media (prefers-reduced-motion: reduce) {
   .case-study-stack {
     scroll-behavior: auto;
+  }
+
+  .project-world-art,
+  .project-world-scene:hover .project-world-art,
+  .project-world-scene:focus-within .project-world-art {
+    transform: none;
   }
 
   .blueprint-progress-fill,

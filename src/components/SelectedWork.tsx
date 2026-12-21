@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import SectionHeader from "./ui/SectionHeader";
 import Mark from "./ui/Mark";
 import { CASE_STUDIES } from "../data";
@@ -13,36 +13,68 @@ const PROJECT_PERIODS: Record<string, string> = {
   brane: "Mar 2024 – Feb 2025",
 };
 
-const PROJECT_WORLDS: Record<string, { name: string; summary: string; mark: string; className: string }> = {
+const PROJECT_WORLDS: Record<
+  string,
+  {
+    name: string;
+    summary: string;
+    mark: string;
+    className: string;
+    image: string;
+    imageAlt: string;
+    metric: string;
+    metricLabel: string;
+  }
+> = {
   dominos: {
     name: "Domino's India",
     summary: "2,000+ restaurants · ₹7Cr+ monthly media managed",
     mark: "D",
     className: "world-dominos",
+    image: "/case-study-visuals/dominos-operations.webp",
+    imageAlt: "Illustrative 3D visualization of restaurant locations and abstract campaign charts; not a client dashboard.",
+    metric: "17%",
+    metricLabel: "YoY customer acquisition growth",
   },
   mars: {
     name: "Mars Pet Nutrition",
-    summary: "655K samples in 3 months · 40% lower cost per sample",
+    summary: "655K samples in 3 months · 50% of annual scale target reached ahead of schedule",
     mark: "M",
     className: "world-mars",
+    image: "/case-study-visuals/mars-pet-sampling.webp",
+    imageAlt: "Illustrative 3D visualization of pet nutrition sampling and distribution; not a client dashboard.",
+    metric: "40%",
+    metricLabel: "lower cost per sample",
   },
   brane: {
     name: "Brane Enterprises",
     summary: "Product marketing · funnel design · go-to-market systems",
     mark: "B",
     className: "world-brane",
+    image: "/case-study-visuals/brane-growth-funnel.webp",
+    imageAlt: "Illustrative 3D visualization of a connected product go-to-market funnel; not a client dashboard.",
+    metric: "12-person",
+    metricLabel: "cross-functional squad chaired",
   },
   cloudtail: {
     name: "Prione / Cloudtail",
-    summary: "66–74% high-intent lead conversion in a pilot",
+    summary: "66–74% high-intent lead conversion · over 50% lower cost per hot lead to ~₹29",
     mark: "C",
     className: "world-cloudtail",
+    image: "/case-study-visuals/cloudtail-lead-commerce.webp",
+    imageAlt: "Illustrative 3D visualization of e-commerce discovery flowing into a customer-intent funnel; not a client dashboard.",
+    metric: "4,000+",
+    metricLabel: "validated leads generated in a 2-month pilot",
   },
   jumia: {
     name: "Jumia Egypt",
-    summary: "20+ return-policy and operational opportunities identified",
+    summary: "Findings and proposals validated with Jumia Egypt's Country Manager",
     mark: "J",
     className: "world-jumia",
+    image: "/case-study-visuals/jumia-returns-operations.webp",
+    imageAlt: "Illustrative 3D visualization of marketplace returns and delivery operations; not a client dashboard.",
+    metric: "20+",
+    metricLabel: "return-policy and operational improvements identified",
   },
 };
 
@@ -55,26 +87,134 @@ export default function SelectedWork() {
   const reduce = usePrefersReducedMotion();
   const [openId, setOpenId] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isCaseStackVisible, setIsCaseStackVisible] = useState(false);
+  const [isDocumentVisible, setIsDocumentVisible] = useState(true);
+  const [isCaseStackHovered, setIsCaseStackHovered] = useState(false);
+  const [isCaseSectionFocused, setIsCaseSectionFocused] = useState(false);
+  const [autoplayPaused, setAutoplayPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const pointerDrag = useRef<{ pointerId: number; startX: number; startLeft: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const scrollFrame = useRef(0);
+  const autoScrollFrame = useRef(0);
+  const autoScrollTarget = useRef<number | null>(null);
+  const autoplayPausedRef = useRef(false);
 
-  const setIndex = (index: number, focus = false) => {
+  useEffect(() => {
+    const node = trackRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setIsCaseStackVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsCaseStackVisible(Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.2));
+    }, { threshold: 0.2 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const updateVisibility = () => setIsDocumentVisible(document.visibilityState === "visible");
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
+
+  const cancelAutoScroll = () => {
+    if (autoScrollFrame.current) window.cancelAnimationFrame(autoScrollFrame.current);
+    autoScrollFrame.current = 0;
+    autoScrollTarget.current = null;
+    trackRef.current?.classList.remove("is-auto-scrolling");
+  };
+
+  const pauseAutoplay = () => {
+    autoplayPausedRef.current = true;
+    setAutoplayPaused(true);
+    cancelAutoScroll();
+  };
+
+  const setIndex = (index: number, focus = false, auto = false) => {
     const next = Math.max(0, Math.min(CASE_STUDIES.length - 1, index));
-    setActiveIndex(next);
+    if (!auto) pauseAutoplay();
+
     const trackNode = trackRef.current;
     const card = cardRefs.current[next];
-    if (trackNode && card) {
-      const left = card.offsetLeft + card.offsetWidth / 2 - trackNode.clientWidth / 2;
+    if (!trackNode || !card) {
+      setActiveIndex(next);
+      if (focus) triggerRefs.current[next]?.focus({ preventScroll: true });
+      return;
+    }
+
+    const left = card.offsetLeft + card.offsetWidth / 2 - trackNode.clientWidth / 2;
+    if (auto && !reduce) {
+      cancelAutoScroll();
+      const startLeft = trackNode.scrollLeft;
+      if (Math.abs(left - startLeft) < 1) {
+        setActiveIndex(next);
+      } else {
+        const startTime = window.performance.now();
+        autoScrollTarget.current = next;
+        trackNode.classList.add("is-auto-scrolling");
+        const animateScroll = (now: number) => {
+          if (autoScrollTarget.current !== next || autoplayPausedRef.current) return;
+          const progress = Math.min(1, (now - startTime) / 500);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          trackNode.scrollLeft = startLeft + (left - startLeft) * eased;
+          if (progress < 1) {
+            autoScrollFrame.current = window.requestAnimationFrame(animateScroll);
+            return;
+          }
+          trackNode.scrollLeft = left;
+          autoScrollFrame.current = 0;
+          autoScrollTarget.current = null;
+          trackNode.classList.remove("is-auto-scrolling");
+          setActiveIndex(next);
+        };
+        autoScrollFrame.current = window.requestAnimationFrame(animateScroll);
+      }
+    } else {
+      cancelAutoScroll();
+      setActiveIndex(next);
       trackNode.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
     }
     if (focus) triggerRefs.current[next]?.focus({ preventScroll: true });
   };
 
+  const toggleAutoplay = () => {
+    if (autoplayPaused) {
+      autoplayPausedRef.current = false;
+      setAutoplayPaused(false);
+      setIsCaseSectionFocused(false);
+      if (activeIndex === CASE_STUDIES.length - 1) setIndex(0, false, true);
+      return;
+    }
+    pauseAutoplay();
+  };
+
+  const isAutoplayRunning =
+    !reduce && isCaseStackVisible && isDocumentVisible && !isCaseStackHovered && !isCaseSectionFocused && !autoplayPaused;
+
+  useEffect(() => {
+    if (!isAutoplayRunning) return;
+    const timer = window.setTimeout(() => {
+      if (activeIndex >= CASE_STUDIES.length - 1) {
+        pauseAutoplay();
+        return;
+      }
+      setIndex(activeIndex + 1, false, true);
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, isAutoplayRunning]);
+
+  useEffect(() => {
+    if (reduce) cancelAutoScroll();
+  }, [reduce]);
+
   const toggle = (study: CaseStudy, index: number) => {
+    pauseAutoplay();
     setActiveIndex(index);
     setOpenId((current) => {
       const next = current === study.id ? null : study.id;
@@ -99,7 +239,7 @@ export default function SelectedWork() {
     scrollFrame.current = window.requestAnimationFrame(() => {
       scrollFrame.current = 0;
       const trackNode = trackRef.current;
-      if (!trackNode) return;
+      if (!trackNode || autoScrollTarget.current !== null) return;
       const center = trackNode.getBoundingClientRect().left + trackNode.clientWidth / 2;
       let closestIndex = activeIndex;
       let closestDistance = Number.POSITIVE_INFINITY;
@@ -151,10 +291,14 @@ export default function SelectedWork() {
       window.removeEventListener("pointerup", onPointerEnd);
       window.removeEventListener("pointercancel", onPointerEnd);
       if (scrollFrame.current) window.cancelAnimationFrame(scrollFrame.current);
+      if (autoScrollFrame.current) window.cancelAnimationFrame(autoScrollFrame.current);
+      autoScrollTarget.current = null;
+      trackRef.current?.classList.remove("is-auto-scrolling");
     };
   }, []);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    pauseAutoplay();
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     pointerDrag.current = {
       pointerId: event.pointerId,
@@ -172,6 +316,7 @@ export default function SelectedWork() {
   };
 
   const selectWorld = (index: number) => {
+    pauseAutoplay();
     setActiveIndex(index);
     const trackNode = trackRef.current;
     const card = cardRefs.current[index];
@@ -181,7 +326,18 @@ export default function SelectedWork() {
   };
 
   return (
-    <section id="work" className="selected-work-section border-t border-hairline-dark bg-deep-charcoal text-cream">
+    <section
+      id="work"
+      className="selected-work-section border-t border-hairline-dark bg-deep-charcoal text-cream"
+      onClickCapture={pauseAutoplay}
+      onFocusCapture={() => setIsCaseSectionFocused(true)}
+      onBlurCapture={(event) => {
+        const nextTarget = event.relatedTarget;
+        if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+          setIsCaseSectionFocused(false);
+        }
+      }}
+    >
       <div className="mx-auto max-w-[1380px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <SectionHeader
           folio="03"
@@ -191,7 +347,13 @@ export default function SelectedWork() {
           tone="dark"
         />
 
-        <ProjectWorlds activeIndex={activeIndex} onSelect={selectWorld} />
+        <ProjectWorlds
+          activeIndex={activeIndex}
+          onSelect={selectWorld}
+          autoPlaying={isAutoplayRunning}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setIsCaseStackHovered(true); }}
+          onPointerLeave={(event) => { if (event.pointerType === "mouse") setIsCaseStackHovered(false); }}
+        />
 
         <div id="case-stack-start" tabIndex={-1} className="case-stack-start mt-12 flex flex-col gap-4 sm:mt-14 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -221,7 +383,19 @@ export default function SelectedWork() {
             >
               <ArrowRight size={18} aria-hidden="true" />
             </button>
-            <span className="ml-2 min-w-[3.6rem] text-right font-mono text-[0.68rem] text-white/70 tnum" aria-live="polite" aria-atomic="true">
+            {!reduce && (
+              <button
+                type="button"
+                aria-label={autoplayPaused ? "Resume automatic case rotation" : "Pause automatic case rotation"}
+                aria-controls="case-studies-accordion"
+                title={autoplayPaused ? "Resume automatic case rotation" : "Pause automatic case rotation"}
+                onClick={toggleAutoplay}
+                className="case-nav-button case-autoplay-button"
+              >
+                {autoplayPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+              </button>
+            )}
+            <span className="ml-2 min-w-[3.6rem] text-right font-mono text-[0.68rem] text-white/70 tnum" aria-live={isAutoplayRunning ? "off" : "polite"} aria-atomic="true">
               {String(activeIndex + 1).padStart(2, "0")} / {String(CASE_STUDIES.length).padStart(2, "0")}
             </span>
           </div>
@@ -237,6 +411,12 @@ export default function SelectedWork() {
           onKeyDown={handleKeyDown}
           onScroll={handleScroll}
           onPointerDown={handlePointerDown}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setIsCaseStackHovered(true); }}
+          onPointerLeave={(event) => { if (event.pointerType === "mouse") setIsCaseStackHovered(false); }}
+          onWheel={(event) => {
+            if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) pauseAutoplay();
+          }}
+          onTouchStart={pauseAutoplay}
           onClickCapture={handleClickCapture}
           className="case-study-stack mt-5 flex gap-4 overflow-x-auto overscroll-x-contain pb-5 focus-visible:outline-offset-4"
         >
@@ -262,20 +442,50 @@ export default function SelectedWork() {
   );
 }
 
-function ProjectWorlds({ activeIndex, onSelect }: { activeIndex: number; onSelect: (index: number) => void }) {
+function ProjectWorlds({
+  activeIndex,
+  onSelect,
+  autoPlaying,
+  onPointerEnter,
+  onPointerLeave,
+}: {
+  activeIndex: number;
+  onSelect: (index: number) => void;
+  autoPlaying: boolean;
+  onPointerEnter: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  onPointerLeave: (event: ReactPointerEvent<HTMLDivElement>) => void;
+}) {
   const selected = CASE_STUDIES[activeIndex];
   const world = PROJECT_WORLDS[selected.id];
 
   return (
-    <div className={`project-world ${world.className}`} role="group" aria-label="Project worlds">
+    <div
+      className={`project-world ${world.className}`}
+      role="group"
+      aria-label="Project worlds"
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+    >
       <div className="project-world-topline">
         <p className="eyebrow text-lime">Project worlds <span aria-hidden="true">/</span> select a case</p>
         <p className="project-world-instruction">Select a company to preview its case</p>
       </div>
-      <div className="project-world-scene" aria-live="polite" aria-atomic="true">
+      <div className="project-world-scene">
         <div className="project-world-mark" aria-hidden="true">{world.mark}</div>
-        <div className="project-world-copy">
+        <figure className="project-world-art">
+          <img
+            src={world.image}
+            alt={world.imageAlt}
+            width={1264}
+            height={848}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <div className="project-world-copy" aria-live={autoPlaying ? "off" : "polite"} aria-atomic="true">
           <p className="project-world-name">{world.name}</p>
+          <p className="project-world-metric">{world.metric}</p>
+          <p className="project-world-metric-label">{world.metricLabel}</p>
           <p className="project-world-summary">{world.summary}</p>
         </div>
         <div className="project-world-grid" aria-hidden="true" />
