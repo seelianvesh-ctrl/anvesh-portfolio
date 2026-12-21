@@ -1,64 +1,119 @@
 /**
- * Shared scroll observer.
+ * Shared active-section tracking.
  *
- * A single passive listener drives both the header and the chapter rail, so the
- * page keeps one scroll subscription instead of one per component. React state
- * only updates when the value actually changes.
+ * Use a thin IntersectionObserver band at the reading line so mobile scrolling
+ * doesn't trigger a component render or scan every section on every frame.
  */
 import { useEffect, useState } from "react";
 
 type SectionListener = (id: string) => void;
-type ScrollListener = (y: number) => void;
 
 const sectionListeners = new Set<SectionListener>();
-const scrollListeners = new Set<ScrollListener>();
+const activeSections = new Set<string>();
 
 let sectionIds: string[] = [];
 let activeId = "";
-let lastY = -1;
+let sectionObserver: IntersectionObserver | null = null;
 let frame = 0;
 
-function measure() {
+function setActiveSection(next: string) {
+  if (!next || next === activeId) return;
+  activeId = next;
+  sectionListeners.forEach((listener) => listener(next));
+}
+
+function measureActiveSection() {
   frame = 0;
-
-  const y = window.scrollY;
-  if (y !== lastY) {
-    lastY = y;
-    scrollListeners.forEach((listener) => listener(y));
-  }
-
   if (!sectionIds.length) return;
 
   const line = window.innerHeight * 0.34;
   let next = sectionIds[0];
 
   for (const id of sectionIds) {
-    const el = document.getElementById(id);
-    if (!el) continue;
-    if (el.getBoundingClientRect().top - line <= 0) next = id;
+    const element = document.getElementById(id);
+    if (!element) continue;
+    if (element.getBoundingClientRect().top - line <= 0) next = id;
   }
 
-  if (next !== activeId) {
-    activeId = next;
-    sectionListeners.forEach((listener) => listener(next));
-  }
+  setActiveSection(next);
 }
 
-function schedule() {
+function scheduleMeasure() {
   if (frame) return;
-  frame = requestAnimationFrame(measure);
+  frame = requestAnimationFrame(measureActiveSection);
+}
+
+function observeSections() {
+  sectionObserver?.disconnect();
+  activeSections.clear();
+
+  const viewportHeight = Math.max(1, window.innerHeight);
+  const topInset = Math.round(viewportHeight * 0.34);
+  const bottomInset = Math.max(0, viewportHeight - topInset - 2);
+
+  sectionObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const id = (entry.target as HTMLElement).id;
+      if (entry.isIntersecting) activeSections.add(id);
+      else activeSections.delete(id);
+    }
+
+    for (let index = sectionIds.length - 1; index >= 0; index -= 1) {
+      const candidate = sectionIds[index];
+      if (activeSections.has(candidate)) {
+        setActiveSection(candidate);
+        return;
+      }
+    }
+
+    // When scrolling upward across a gap, move back to the previous section
+    // as soon as the active section leaves the reading line from below.
+    const crossedUpward = entries.some((entry) => {
+      const id = (entry.target as HTMLElement).id;
+      return (
+        id === activeId &&
+        !entry.isIntersecting &&
+        entry.rootBounds !== null &&
+        entry.boundingClientRect.top >= entry.rootBounds.bottom
+      );
+    });
+    if (crossedUpward) {
+      const previousIndex = sectionIds.indexOf(activeId) - 1;
+      if (previousIndex >= 0) setActiveSection(sectionIds[previousIndex]);
+    }
+  }, {
+    rootMargin: `-${topInset}px 0px -${bottomInset}px 0px`,
+    threshold: 0,
+  });
+
+  for (const id of sectionIds) {
+    const element = document.getElementById(id);
+    if (element) sectionObserver.observe(element);
+  }
 }
 
 /** Begins tracking; returns a disposer. Safe to call more than once. */
 export function startScrollTracking(ids: string[]) {
   sectionIds = ids;
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule, { passive: true });
-  schedule();
+  measureActiveSection();
 
+  if (typeof IntersectionObserver !== "undefined") {
+    observeSections();
+    window.addEventListener("resize", observeSections, { passive: true });
+    return () => {
+      window.removeEventListener("resize", observeSections);
+      sectionObserver?.disconnect();
+      sectionObserver = null;
+      activeSections.clear();
+    };
+  }
+
+  window.addEventListener("scroll", scheduleMeasure, { passive: true });
+  window.addEventListener("resize", scheduleMeasure, { passive: true });
+  scheduleMeasure();
   return () => {
-    window.removeEventListener("scroll", schedule);
-    window.removeEventListener("resize", schedule);
+    window.removeEventListener("scroll", scheduleMeasure);
+    window.removeEventListener("resize", scheduleMeasure);
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
   };
@@ -71,23 +126,13 @@ export function subscribeSections(listener: SectionListener) {
   };
 }
 
-export function subscribeScroll(listener: ScrollListener) {
-  scrollListeners.add(listener);
-  return () => {
-    scrollListeners.delete(listener);
-  };
-}
-
 /** Id of the section currently under the reading line. */
 export function useActiveSection() {
   const [id, setId] = useState(activeId);
-  useEffect(() => subscribeSections(setId), []);
+  useEffect(() => {
+    const unsubscribe = subscribeSections(setId);
+    setId(activeId);
+    return unsubscribe;
+  }, []);
   return id;
-}
-
-/** Raw scroll offset, for components that react to depth (header, cue, rail). */
-export function useScrollY() {
-  const [y, setY] = useState(lastY < 0 ? 0 : lastY);
-  useEffect(() => subscribeScroll(setY), []);
-  return y;
 }

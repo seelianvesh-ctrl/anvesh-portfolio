@@ -5,9 +5,16 @@ import {
   type ComponentProps,
   type MouseEvent as ReactMouseEvent,
 } from "react";
-import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useIsPresent,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
-import { useActiveSection, useScrollY } from "../lib/scroll";
+import { useActiveSection } from "../lib/scroll";
 import { EASE_OUT, scrollToSection, track, usePrefersReducedMotion } from "../lib/motion";
 import Magnetic from "./ui/Magnetic";
 
@@ -102,17 +109,28 @@ export default function Header() {
   const reduce = usePrefersReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuHovered, setMenuHovered] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [openDesktopMenu, setOpenDesktopMenu] = useState<string | null>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const compactRef = useRef(false);
   const active = useActiveSection();
-  const y = useScrollY();
-  const compact = y > 24;
+  const { scrollY, scrollYProgress } = useScroll();
   const mobileMenuExpanded = menuOpen || menuHovered;
-  const maxScroll = typeof document === "undefined"
-    ? 1
-    : Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const scrollProgress = Math.max(0, Math.min(1, y / maxScroll));
   const progressCircumference = 2 * Math.PI * 8.5;
+  const progressDashOffset = useTransform(scrollYProgress, [0, 1], [progressCircumference, 0]);
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const nextCompact = latest > 24;
+    if (compactRef.current === nextCompact) return;
+    compactRef.current = nextCompact;
+    setCompact(nextCompact);
+  });
+
+  useEffect(() => {
+    const initialCompact = scrollY.get() > 24;
+    compactRef.current = initialCompact;
+    setCompact(initialCompact);
+  }, [scrollY]);
 
   useEffect(() => {
     if (!mobileMenuExpanded) return;
@@ -346,14 +364,14 @@ export default function Header() {
             >
               <svg className="site-mobile-progress" viewBox="0 0 24 24" aria-hidden="true">
                 <circle className="site-mobile-progress-track" cx="12" cy="12" r="8.5" />
-                <circle
+                <motion.circle
                   className="site-mobile-progress-value"
                   cx="12"
                   cy="12"
                   r="8.5"
                   strokeDasharray={progressCircumference}
-                  strokeDashoffset={progressCircumference * (1 - scrollProgress)}
                   transform="rotate(-90 12 12)"
+                  style={{ strokeDashoffset: progressDashOffset }}
                 />
                 <circle className="site-mobile-progress-core" cx="12" cy="12" r="2.2" />
               </svg>
