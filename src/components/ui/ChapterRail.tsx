@@ -1,6 +1,7 @@
-import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { scrollToSection, usePrefersReducedMotion } from "../../lib/motion";
-import { useActiveSection, useScrollY } from "../../lib/scroll";
+import { useActiveSection } from "../../lib/scroll";
 
 /**
  * Chapter rail.
@@ -23,8 +24,22 @@ const CHAPTERS: Chapter[] = [
 export default function ChapterRail() {
   const reduce = usePrefersReducedMotion();
   const active = useActiveSection();
-  const y = useScrollY();
-  const visible = y > 320;
+  const [visible, setVisible] = useState(false);
+  const visibleRef = useRef(false);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const nextVisible = latest > 320;
+    if (visibleRef.current === nextVisible) return;
+    visibleRef.current = nextVisible;
+    setVisible(nextVisible);
+  });
+
+  useEffect(() => {
+    const initialVisible = scrollY.get() > 320;
+    visibleRef.current = initialVisible;
+    setVisible(initialVisible);
+  }, [scrollY]);
 
   return (
     <nav
