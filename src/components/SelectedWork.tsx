@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import SectionHeader from "./ui/SectionHeader";
@@ -87,11 +87,12 @@ export default function SelectedWork() {
   const reduce = usePrefersReducedMotion();
   const [openId, setOpenId] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isCaseStackVisible, setIsCaseStackVisible] = useState(false);
+  const [isProjectWorldsVisible, setIsProjectWorldsVisible] = useState(false);
   const [isDocumentVisible, setIsDocumentVisible] = useState(true);
-  const [isCaseStackHovered, setIsCaseStackHovered] = useState(false);
+  const [isWorkHovered, setIsWorkHovered] = useState(false);
   const [isCaseSectionFocused, setIsCaseSectionFocused] = useState(false);
   const [autoplayPaused, setAutoplayPaused] = useState(false);
+  const projectWorldsRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
@@ -102,15 +103,16 @@ export default function SelectedWork() {
   const autoScrollTarget = useRef<number | null>(null);
   const autoplayPausedRef = useRef(false);
 
+  // Drive rotation from the visible Project Worlds panel; the lower case rail follows the same active index.
   useEffect(() => {
-    const node = trackRef.current;
+    const node = projectWorldsRef.current;
     if (!node) return;
     if (typeof IntersectionObserver === "undefined") {
-      setIsCaseStackVisible(true);
+      setIsProjectWorldsVisible(true);
       return;
     }
     const observer = new IntersectionObserver(([entry]) => {
-      setIsCaseStackVisible(Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.2));
+      setIsProjectWorldsVisible(Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.2));
     }, { threshold: 0.2 });
     observer.observe(node);
     return () => observer.disconnect();
@@ -195,7 +197,7 @@ export default function SelectedWork() {
   };
 
   const isAutoplayRunning =
-    !reduce && isCaseStackVisible && isDocumentVisible && !isCaseStackHovered && !isCaseSectionFocused && !autoplayPaused;
+    !reduce && isProjectWorldsVisible && isDocumentVisible && !isWorkHovered && !isCaseSectionFocused && !autoplayPaused;
 
   useEffect(() => {
     if (!isAutoplayRunning) return;
@@ -348,11 +350,12 @@ export default function SelectedWork() {
         />
 
         <ProjectWorlds
+          worldRef={projectWorldsRef}
           activeIndex={activeIndex}
           onSelect={selectWorld}
           autoPlaying={isAutoplayRunning}
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") setIsCaseStackHovered(true); }}
-          onPointerLeave={(event) => { if (event.pointerType === "mouse") setIsCaseStackHovered(false); }}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setIsWorkHovered(true); }}
+          onPointerLeave={(event) => { if (event.pointerType === "mouse") setIsWorkHovered(false); }}
         />
 
         <div id="case-stack-start" tabIndex={-1} className="case-stack-start mt-12 flex flex-col gap-4 sm:mt-14 sm:flex-row sm:items-end sm:justify-between">
@@ -411,8 +414,8 @@ export default function SelectedWork() {
           onKeyDown={handleKeyDown}
           onScroll={handleScroll}
           onPointerDown={handlePointerDown}
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") setIsCaseStackHovered(true); }}
-          onPointerLeave={(event) => { if (event.pointerType === "mouse") setIsCaseStackHovered(false); }}
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setIsWorkHovered(true); }}
+          onPointerLeave={(event) => { if (event.pointerType === "mouse") setIsWorkHovered(false); }}
           onWheel={(event) => {
             if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) pauseAutoplay();
           }}
@@ -443,12 +446,14 @@ export default function SelectedWork() {
 }
 
 function ProjectWorlds({
+  worldRef,
   activeIndex,
   onSelect,
   autoPlaying,
   onPointerEnter,
   onPointerLeave,
 }: {
+  worldRef: Ref<HTMLDivElement>;
   activeIndex: number;
   onSelect: (index: number) => void;
   autoPlaying: boolean;
@@ -460,6 +465,7 @@ function ProjectWorlds({
 
   return (
     <div
+      ref={worldRef}
       className={`project-world ${world.className}`}
       role="group"
       aria-label="Project worlds"
