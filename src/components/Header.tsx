@@ -12,15 +12,10 @@ import { EASE_OUT, scrollToSection, track, usePrefersReducedMotion } from "../li
 import Magnetic from "./ui/Magnetic";
 
 const NAV = [
-  { id: "about", label: "About" },
+  { id: "home", label: "Home" },
   { id: "work", label: "Work" },
-  { id: "capabilities", label: "Capabilities" },
-  { id: "operating-system", label: "Blueprint" },
-  { id: "services", label: "Services" },
-  { id: "timeline", label: "Timeline" },
-  { id: "credentials", label: "Credentials" },
-  { id: "growth-notes", label: "Notes" },
-  { id: "faq", label: "FAQ" },
+  { id: "about", label: "About" },
+  { id: "capabilities", label: "Expertise" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -106,23 +101,34 @@ function PresenceAwareNav(props: ComponentProps<typeof motion.nav>) {
 export default function Header() {
   const reduce = usePrefersReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuHovered, setMenuHovered] = useState(false);
   const [openDesktopMenu, setOpenDesktopMenu] = useState<string | null>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const active = useActiveSection();
   const y = useScrollY();
   const compact = y > 24;
+  const mobileMenuExpanded = menuOpen || menuHovered;
+  const maxScroll = typeof document === "undefined"
+    ? 1
+    : Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const scrollProgress = Math.max(0, Math.min(1, y / maxScroll));
+  const progressCircumference = 2 * Math.PI * 8.5;
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!mobileMenuExpanded) return;
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setMenuOpen(false);
+      setMenuHovered(false);
       menuToggleRef.current?.focus();
     };
     const onResize = () => {
       setOpenDesktopMenu(null);
-      if (window.matchMedia("(min-width: 1024px)").matches) setMenuOpen(false);
+      if (window.matchMedia("(min-width: 1024px)").matches) {
+        setMenuOpen(false);
+        setMenuHovered(false);
+      }
     };
 
     document.addEventListener("keydown", onKey);
@@ -131,7 +137,7 @@ export default function Header() {
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
     };
-  }, [menuOpen]);
+  }, [mobileMenuExpanded]);
 
   useEffect(() => {
     const closeDesktopMenu = () => setOpenDesktopMenu(null);
@@ -148,16 +154,20 @@ export default function Header() {
     event.preventDefault();
     setOpenDesktopMenu(null);
 
-    if (menuOpen) {
+    if (mobileMenuExpanded) {
       setMenuOpen(false);
+      setMenuHovered(false);
       window.requestAnimationFrame(() => menuToggleRef.current?.focus());
     }
   };
 
-  const closeMenuAndRestoreFocus = () => {
-    setMenuOpen(false);
-    setOpenDesktopMenu(null);
-    window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+  const toggleMobileMenu = () => {
+    if (mobileMenuExpanded) {
+      setMenuOpen(false);
+      setMenuHovered(false);
+      return;
+    }
+    setMenuOpen(true);
   };
 
   const bookCall = (location: string) => {
@@ -168,15 +178,15 @@ export default function Header() {
     <header className="site-header pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-5">
       <div className="mx-auto max-w-[1360px]">
         <div
-          className={`site-header-bar pointer-events-auto relative flex items-center justify-between gap-3 rounded-full border px-3 shadow-[0_18px_55px_-34px_rgba(0,0,0,0.7)] backdrop-blur-xl transition-[min-height,box-shadow] duration-300 sm:gap-4 sm:px-5 ${
+          className={`site-header-bar pointer-events-auto relative flex items-center justify-between gap-3 rounded-full border px-3 shadow-[0_18px_55px_-34px_rgba(0,0,0,0.7)] backdrop-blur-xl transition-[min-height,width,box-shadow] duration-300 sm:gap-4 sm:px-5 ${
             compact ? "min-h-[58px]" : "min-h-[66px]"
-          }`}
+          } ${mobileMenuExpanded ? "is-mobile-expanded" : ""}`}
         >
           <a
             href="#home"
             id="nav-logo"
             onClick={(event) => navigateToSection(event, "home")}
-            className="group flex shrink-0 items-center gap-2.5 rounded-full py-2 pl-1 text-left"
+            className="group hidden shrink-0 items-center gap-2.5 rounded-full py-2 pl-1 text-left lg:flex"
             aria-label="Anvesh Seeli, back to top"
           >
             <span className="grid h-9 w-9 place-items-center rounded-full bg-lime text-[0.78rem] font-extrabold tracking-[-0.08em] text-ink transition-transform duration-300 group-hover:rotate-6">
@@ -318,85 +328,88 @@ export default function Header() {
             </Magnetic>
           </div>
 
-          <button
-            type="button"
-            id="mobile-menu-toggle"
-            ref={menuToggleRef}
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls={menuOpen ? "mobile-navigation" : undefined}
-            className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/[0.08] text-cream transition-colors hover:border-lime hover:bg-lime hover:text-ink lg:hidden"
+          <div
+            className={`site-mobile-dock flex lg:hidden ${mobileMenuExpanded ? "is-expanded" : ""}`}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") setMenuHovered(true);
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType === "mouse") setMenuHovered(false);
+            }}
           >
-            {menuOpen ? <X size={19} strokeWidth={1.8} /> : <Menu size={19} strokeWidth={1.8} />}
-          </button>
-        </div>
-
-        <AnimatePresence initial={false}>
-          {menuOpen && (
-            <PresenceAwareNav
-              id="mobile-navigation"
-              key="mobile-menu"
-              aria-label="Mobile"
-              initial={reduce ? false : { opacity: 0, y: -8, clipPath: "inset(0 0 100% 0 round 24px)" }}
-              animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0 0 round 24px)" }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6, clipPath: "inset(0 0 100% 0 round 24px)" }}
-              transition={reduce ? { duration: 0 } : { duration: 0.3, ease: EASE_OUT }}
-              className="site-mobile-nav pointer-events-auto mt-2 max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-[24px] border p-3 shadow-[0_24px_64px_-32px_rgba(0,0,0,0.65)] lg:hidden"
+            <a
+              href="#home"
+              id="mobile-nav-item-home"
+              aria-current={active === "home" ? "location" : undefined}
+              onClick={(event) => navigateToSection(event, "home")}
+              className={`site-mobile-home-link ${active === "home" ? "is-active" : ""}`}
             >
-              <div className="flex flex-col">
-                {NAV.map((item, index) => {
-                  const isActive = item.id === "about"
-                    ? active === "about" || active === "about-anvesh-seeli"
-                    : active === item.id;
+              <svg className="site-mobile-progress" viewBox="0 0 24 24" aria-hidden="true">
+                <circle className="site-mobile-progress-track" cx="12" cy="12" r="8.5" />
+                <circle
+                  className="site-mobile-progress-value"
+                  cx="12"
+                  cy="12"
+                  r="8.5"
+                  strokeDasharray={progressCircumference}
+                  strokeDashoffset={progressCircumference * (1 - scrollProgress)}
+                  transform="rotate(-90 12 12)"
+                />
+                <circle className="site-mobile-progress-core" cx="12" cy="12" r="2.2" />
+              </svg>
+              <span>Home</span>
+            </a>
 
-                  return (
-                    <a
-                      key={item.id}
-                      href={`#${sectionTarget(item.id)}`}
-                      id={`mobile-nav-item-${item.id}`}
-                      aria-current={isActive ? "location" : undefined}
-                      onClick={(event) => navigateToSection(event, sectionTarget(item.id))}
-                      className={`flex min-h-12 items-center justify-between rounded-2xl px-4 py-3 text-[0.96rem] font-semibold tracking-[-0.04em] transition-colors ${
-                        isActive ? "bg-lime text-ink" : "text-cream hover:bg-white/[0.08]"
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      <span className="text-[0.66rem] font-semibold tracking-[0.08em] opacity-60">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </a>
-                  );
-                })}
-                <a
-                  href="/articles/"
-                  id="mobile-nav-item-articles"
-                  onClick={closeMenuAndRestoreFocus}
-                  className="flex min-h-12 items-center justify-between rounded-2xl px-4 py-3 text-[0.96rem] font-semibold tracking-[-0.04em] text-cream transition-colors hover:bg-white/[0.08]"
+            <AnimatePresence initial={false}>
+              {mobileMenuExpanded && (
+                <PresenceAwareNav
+                  id="mobile-navigation"
+                  key="mobile-menu"
+                  aria-label="Primary mobile"
+                  initial={reduce ? false : { opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: -6 }}
+                  transition={reduce ? { duration: 0 } : { duration: 0.22, ease: EASE_OUT }}
+                  className="site-mobile-links"
                 >
-                  <span>Articles</span>
-                  <span className="text-[0.66rem] font-semibold tracking-[0.08em] opacity-60">
-                    {String(NAV.length + 1).padStart(2, "0")}
-                  </span>
-                </a>
-                <a
-                  href={BOOKING_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  id="mobile-nav-cta"
-                  onClick={() => {
-                    bookCall("header_mobile");
-                    closeMenuAndRestoreFocus();
-                  }}
-                  className="portfolio-lime-button mt-3 min-h-12 justify-between px-5 py-3.5"
-                >
-                  Book a Call
-                  <ArrowRight size={16} />
-                </a>
-              </div>
-            </PresenceAwareNav>
-          )}
-        </AnimatePresence>
+                  {NAV.filter((item) => item.id !== "home").map((item) => {
+                    const isActive = item.id === "about"
+                      ? active === "about" || active === "about-anvesh-seeli"
+                      : item.id === "capabilities"
+                        ? ["capabilities", "operating-system", "services"].includes(active)
+                        : active === item.id;
+
+                    return (
+                      <a
+                        key={item.id}
+                        href={`#${sectionTarget(item.id)}`}
+                        id={`mobile-nav-item-${item.id}`}
+                        aria-current={isActive ? "location" : undefined}
+                        onClick={(event) => navigateToSection(event, sectionTarget(item.id))}
+                        className={`site-mobile-nav-link ${isActive ? "is-active" : ""}`}
+                      >
+                        {item.label}
+                      </a>
+                    );
+                  })}
+                </PresenceAwareNav>
+              )}
+            </AnimatePresence>
+
+            <button
+              type="button"
+              id="mobile-menu-toggle"
+              ref={menuToggleRef}
+              onClick={toggleMobileMenu}
+              aria-label={mobileMenuExpanded ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuExpanded}
+              aria-controls={mobileMenuExpanded ? "mobile-navigation" : undefined}
+              className="site-mobile-menu-toggle"
+            >
+              {mobileMenuExpanded ? <X size={18} strokeWidth={1.9} /> : <Menu size={19} strokeWidth={1.9} />}
+            </button>
+          </div>
+        </div>
 
         <nav
           id="no-js-mobile-navigation"
@@ -412,18 +425,6 @@ export default function Header() {
               {item.label}
             </a>
           ))}
-          <a href="/articles/" className="min-h-12 rounded-2xl px-4 py-3 text-[0.94rem] font-semibold text-cream">
-            Articles
-          </a>
-          <a
-            href={BOOKING_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="portfolio-lime-button mt-2 min-h-12 justify-between px-5 py-4"
-          >
-            Book a Call
-            <ArrowRight size={16} />
-          </a>
         </nav>
       </div>
     </header>

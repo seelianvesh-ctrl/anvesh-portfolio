@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import SectionHeader from "./ui/SectionHeader";
 import Mark from "./ui/Mark";
 import { CASE_STUDIES } from "../data";
 import type { CaseStudy } from "../types";
 import { EASE_OUT, EASE_IO, track, usePrefersReducedMotion } from "../lib/motion";
+
+const PROJECT_AUTOPLAY_INTERVAL_MS = 3_000;
 
 const PROJECT_PERIODS: Record<string, string> = {
   dominos: "Aug 2021 – Mar 2023",
@@ -112,8 +114,8 @@ export default function SelectedWork() {
       return;
     }
     const observer = new IntersectionObserver(([entry]) => {
-      setIsProjectWorldsVisible(Boolean(entry?.isIntersecting && entry.intersectionRatio >= 0.2));
-    }, { threshold: 0.2 });
+      setIsProjectWorldsVisible(Boolean(entry?.isIntersecting));
+    }, { threshold: 0 });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
@@ -153,6 +155,7 @@ export default function SelectedWork() {
     const left = card.offsetLeft + card.offsetWidth / 2 - trackNode.clientWidth / 2;
     if (auto && !reduce) {
       cancelAutoScroll();
+      setActiveIndex(next);
       const startLeft = trackNode.scrollLeft;
       if (Math.abs(left - startLeft) < 1) {
         setActiveIndex(next);
@@ -202,12 +205,9 @@ export default function SelectedWork() {
   useEffect(() => {
     if (!isAutoplayRunning) return;
     const timer = window.setTimeout(() => {
-      if (activeIndex >= CASE_STUDIES.length - 1) {
-        pauseAutoplay();
-        return;
-      }
-      setIndex(activeIndex + 1, false, true);
-    }, 4500);
+      const nextIndex = (activeIndex + 1) % CASE_STUDIES.length;
+      setIndex(nextIndex, false, true);
+    }, PROJECT_AUTOPLAY_INTERVAL_MS);
     return () => window.clearTimeout(timer);
   }, [activeIndex, isAutoplayRunning]);
 
@@ -331,7 +331,6 @@ export default function SelectedWork() {
     <section
       id="work"
       className="selected-work-section border-t border-hairline-dark bg-deep-charcoal text-cream"
-      onClickCapture={pauseAutoplay}
       onFocusCapture={() => setIsCaseSectionFocused(true)}
       onBlurCapture={(event) => {
         const nextTarget = event.relatedTarget;
@@ -354,7 +353,8 @@ export default function SelectedWork() {
           activeIndex={activeIndex}
           onSelect={selectWorld}
           autoPlaying={isAutoplayRunning}
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") setIsWorkHovered(true); }}
+          reduce={reduce}
+          onPointerEnter={(event) => { if (shouldPauseOnHover(event.pointerType)) setIsWorkHovered(true); }}
           onPointerLeave={(event) => { if (event.pointerType === "mouse") setIsWorkHovered(false); }}
         />
 
@@ -414,7 +414,7 @@ export default function SelectedWork() {
           onKeyDown={handleKeyDown}
           onScroll={handleScroll}
           onPointerDown={handlePointerDown}
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") setIsWorkHovered(true); }}
+          onPointerEnter={(event) => { if (shouldPauseOnHover(event.pointerType)) setIsWorkHovered(true); }}
           onPointerLeave={(event) => { if (event.pointerType === "mouse") setIsWorkHovered(false); }}
           onWheel={(event) => {
             if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) pauseAutoplay();
@@ -445,11 +445,16 @@ export default function SelectedWork() {
   );
 }
 
+function shouldPauseOnHover(pointerType: string) {
+  return pointerType === "mouse" && window.matchMedia("(min-width: 768px) and (hover: hover)").matches;
+}
+
 function ProjectWorlds({
   worldRef,
   activeIndex,
   onSelect,
   autoPlaying,
+  reduce,
   onPointerEnter,
   onPointerLeave,
 }: {
@@ -457,6 +462,7 @@ function ProjectWorlds({
   activeIndex: number;
   onSelect: (index: number) => void;
   autoPlaying: boolean;
+  reduce: boolean;
   onPointerEnter: (event: ReactPointerEvent<HTMLDivElement>) => void;
   onPointerLeave: (event: ReactPointerEvent<HTMLDivElement>) => void;
 }) {
@@ -476,29 +482,38 @@ function ProjectWorlds({
         <p className="eyebrow text-lime">Project worlds <span aria-hidden="true">/</span> select a case</p>
         <p className="project-world-instruction">Select a company to preview its case</p>
       </div>
-      <div className="project-world-scene">
-        <div className="project-world-mark" aria-hidden="true">{world.mark}</div>
-        <figure className="project-world-art">
-          <img
-            src={world.image}
-            alt={world.imageAlt}
-            width={1264}
-            height={848}
-            loading="lazy"
-            decoding="async"
-          />
-        </figure>
-        <div className="project-world-copy" aria-live={autoPlaying ? "off" : "polite"} aria-atomic="true">
-          <p className="project-world-name">{world.name}</p>
-          <p className="project-world-metric">{world.metric}</p>
-          <p className="project-world-metric-label">{world.metricLabel}</p>
-          <p className="project-world-summary">{world.summary}</p>
-        </div>
-        <div className="project-world-grid" aria-hidden="true" />
-        <a href="#case-stack-start" className="project-world-jump">
-          View case details <ArrowRight size={15} aria-hidden="true" />
-        </a>
-      </div>
+      <AnimatePresence initial={false} mode="wait">
+        <motion.div
+          key={selected.id}
+          className="project-world-scene"
+          initial={reduce ? false : { opacity: 0, x: 18 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, x: -18 }}
+          transition={reduce ? { duration: 0 } : { duration: 0.28, ease: EASE_OUT }}
+        >
+          <div className="project-world-mark" aria-hidden="true">{world.mark}</div>
+          <figure className="project-world-art">
+            <img
+              src={world.image}
+              alt={world.imageAlt}
+              width={1264}
+              height={848}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <div className="project-world-copy" aria-live={autoPlaying ? "off" : "polite"} aria-atomic="true">
+            <p className="project-world-name">{world.name}</p>
+            <p className="project-world-metric">{world.metric}</p>
+            <p className="project-world-metric-label">{world.metricLabel}</p>
+            <p className="project-world-summary">{world.summary}</p>
+          </div>
+          <div className="project-world-grid" aria-hidden="true" />
+          <a href="#case-stack-start" className="project-world-jump">
+            View case details <ArrowRight size={15} aria-hidden="true" />
+          </a>
+        </motion.div>
+      </AnimatePresence>
       <div className="project-world-selectors" role="group" aria-label="Select a project">
         {CASE_STUDIES.map((study, index) => (
           <button
