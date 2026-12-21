@@ -4,7 +4,34 @@ import { EASE_OUT, usePrefersReducedMotion, useReveal } from "../lib/motion";
 const MANIFESTO =
   "I operate where media, measurement, and business outcomes meet. By designing and implementing scientific growth structures, I help brands replace intuitive media spend with predictable first-party customer acquisition pipelines.";
 
-/** Growth is framed as a static relationship between three operating levers. */
+const GROWTH_PROOF = [
+  {
+    id: "acquire",
+    title: "Acquire",
+    client: "Prione / Cloudtail",
+    metric: "4,000+",
+    metricLabel: "validated leads",
+    detail: "Amazon Easy franchise expansion · two-month pilot.",
+  },
+  {
+    id: "prove",
+    title: "Prove",
+    client: "Domino's Pizza India",
+    metric: "+8%",
+    metricLabel: "incremental revenue lift",
+    detail: "Five localized geo-incrementality tests.",
+  },
+  {
+    id: "reinvest",
+    title: "Reinvest",
+    client: "Mars Pet Nutrition",
+    metric: "40%",
+    metricLabel: "lower cost per sample",
+    detail: "Sampling-led acquisition program.",
+  },
+] as const;
+
+/** Growth is explained as a repeatable loop, grounded in selected case evidence. */
 export default function About() {
   const reduce = usePrefersReducedMotion();
   const first = useReveal({ distance: 14 });
@@ -14,54 +41,62 @@ export default function About() {
     <section id="about" className="growth-thesis-section border-t border-hairline">
       <div className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         <div className="growth-equation-panel">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="eyebrow text-lime">02 / The growth equation</p>
-            <span className="equation-note">A system, not a single channel</span>
+          <div className="growth-loop-heading">
+            <div>
+              <p className="eyebrow text-lime">02 / The growth loop</p>
+              <h2 className="growth-loop-title">
+                <span className="growth-loop-step">Acquire<span className="growth-loop-arrow" aria-hidden="true">→</span></span>
+                <span className="growth-loop-step">Prove<span className="growth-loop-arrow" aria-hidden="true">→</span></span>
+                <span className="growth-loop-step">Reinvest</span>
+              </h2>
+            </div>
+            <div className="growth-loop-outcome">
+              <span>North star</span>
+              <strong>Profitable growth</strong>
+            </div>
           </div>
 
-          <div className="growth-equation-layout">
-            <div className="growth-equation-copy">
-              <p className="equation-kicker">Strategic thesis</p>
-              <h2 className="display-2 mt-4 text-cream">
-                Growth is earned at the intersection.
-              </h2>
-              <p className="mt-5 max-w-[33rem] text-[0.94rem] leading-[1.75] text-white/75 sm:text-[1rem]">
-                Media creates demand. Measurement separates signal from noise.
-                Unit economics decide what can scale. They work together; none
-                is a shortcut for the others.
-              </p>
-            </div>
-
-            <figure className="equation-figure" aria-labelledby="growth-equation-caption">
-              <div className="equation-diagram">
-                <svg className="equation-lines" viewBox="0 0 560 370" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M280 48 76 324 484 324Z" />
-                  <path className="equation-inner-line" d="m280 105-145 196h290Z" />
-                  <circle cx="280" cy="48" r="7" />
-                  <circle cx="76" cy="324" r="7" />
-                  <circle cx="484" cy="324" r="7" />
-                </svg>
-                <div className="equation-node equation-node-top">
-                  <strong>Media</strong>
-                  <span>investment</span>
-                </div>
-                <div className="equation-node equation-node-left">
-                  <strong>Measurement</strong>
-                  <span>incrementality</span>
-                </div>
-                <div className="equation-node equation-node-right">
-                  <strong>Unit economics</strong>
-                  <span>margin · CAC · LTV</span>
-                </div>
-                <div className="equation-outcome">
-                  <span>The outcome</span>
-                  <strong>Profitable<br />growth</strong>
-                </div>
+          <div className="growth-loop-content">
+            <figure className="growth-juggle-scene">
+              <img
+                src="/growth-visuals/juggler.webp"
+                alt="A stylized 3D person with open hands raised, looking up in a juggling pose."
+                width={1264}
+                height={848}
+                decoding="async"
+              />
+              <div className={`growth-juggle-orbit ${reduce ? "is-static" : ""}`} aria-hidden="true">
+                {GROWTH_PROOF.map((stage) => (
+                  <div key={stage.id} className={`growth-juggle-ball growth-juggle-ball--${stage.id}`}>
+                    <span>{stage.title}</span>
+                  </div>
+                ))}
               </div>
-              <figcaption id="growth-equation-caption" className="mt-3 text-center text-[0.72rem] leading-relaxed text-white/65">
-                Three levers move together; profitable growth is the shared result.
-              </figcaption>
+              <span className="sr-only">Three labeled balls—Acquire, Prove, and Reinvest—move in a continuous juggling loop.</span>
             </figure>
+
+            <div className="growth-proof-column">
+              <div className="growth-proof-rail" role="list" aria-label="Selected case proof points">
+                {GROWTH_PROOF.map((proof) => (
+                  <article key={proof.id} className={`growth-proof-card growth-proof-card--${proof.id}`} role="listitem">
+                    <div className="growth-proof-head">
+                      <span className="growth-proof-stage">{proof.title}</span>
+                      <span className="growth-proof-client">{proof.client}</span>
+                    </div>
+                    <div className="growth-proof-result">
+                      <strong className="growth-proof-metric">{proof.metric}</strong>
+                      <span className="growth-proof-label">{proof.metricLabel}</span>
+                    </div>
+                    <p className="growth-proof-detail">{proof.detail}</p>
+                  </article>
+                ))}
+              </div>
+              <div className="growth-loop-footer">
+                <a href="#case-stack-start" className="equation-proof-link">
+                  Explore cases <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
