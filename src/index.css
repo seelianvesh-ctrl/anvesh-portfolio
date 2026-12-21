@@ -1060,6 +1060,30 @@ html.js:not(.reduce-motion) .stat-value-static {
   }
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .brand-card.is-scroll-active {
+    border-color: rgb(22 32 25 / 18%);
+    background: #fff;
+    box-shadow: 0 16px 32px -24px rgb(22 32 25 / 32%);
+  }
+
+  .brand-card.is-scroll-active .brand-card-image {
+    opacity: 1;
+    filter: grayscale(0);
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-card-image {
+    transition: none;
+  }
+
+  .brand-card.is-scroll-active .brand-card-image {
+    transform: none;
+  }
+}
+
 @media (min-width: 640px) {
   .brand-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3709,7 +3733,7 @@ section[id] {
 
 @media (max-width: 767px) {
   .portfolio-hero-glow {
-    padding-top: 8.15rem;
+    padding-top: 6.75rem;
     padding-bottom: 3rem;
   }
 

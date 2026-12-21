@@ -9,7 +9,7 @@ const BRANDS = [
   { name: "Sheba", alt: "Sheba logo", src: "/brand-logos/sheba.png", width: 240, height: 240 },
   { name: "Amazon", alt: "Amazon logo", src: "/brand-logos/amazon.png", width: 600, height: 181 },
   { name: "Jumia", alt: "Jumia logo", src: "/brand-logos/jumia.png", width: 300, height: 56 },
-  { name: "Magizh Creative Art Studio", alt: "Magizh Creative Art Studio logo with Tamil lettering", src: "/brand-logos/magizh-logo.jpg", width: 1080, height: 1080 },
+  { name: "Magizh Creative Art Studio", alt: "Magizh Creative Art Studio logo with Tamil lettering", src: "/brand-logos/magizh-logo.jpg", width: 500, height: 500 },
 ] as const;
 
 /** The brand cards assemble on entry and scatter out again on exit. */
@@ -43,6 +43,8 @@ export default function BrandStrip() {
                 }}
                 whileInView={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
                 viewport={{ once: false, amount: 0.18 }}
+                onViewportEnter={(entry) => entry.target.classList.add("is-scroll-active")}
+                onViewportLeave={(entry) => entry.target.classList.remove("is-scroll-active")}
                 transition={reduce
                   ? { duration: 0 }
                   : { duration: 0.62, delay: index * 0.055, ease: EASE_OUT }}
