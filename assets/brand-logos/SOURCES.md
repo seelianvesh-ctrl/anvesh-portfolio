@@ -1,6 +1,6 @@
 # Brand logo asset sources
 
-The files in `public/brand-logos/` are local copies used in the portfolio's “Brands I've worked with / on” ribbon. They identify organizations and brands mentioned in the portfolio; they are not endorsements. All brand names and marks remain the property of their respective owners. Confirm current usage rules with each brand owner if these marks are reused outside this portfolio context.
+The files in `public/brand-logos/` are local copies used in the portfolio's “Brands I've worked with / on” card grid. They identify organizations and brands mentioned in the portfolio; they are not endorsements. All brand names and marks remain the property of their respective owners. Confirm current usage rules with each brand owner if these marks are reused outside this portfolio context.
 
 | File | Mark shown | Source |
 | --- | --- | --- |
@@ -11,5 +11,6 @@ The files in `public/brand-logos/` are local copies used in the portfolio's “B
 | `sheba.png` | SHEBA logo | Official Mars Petcare brand page: <https://www.mars.com/en-id/our-brands/petcare>. |
 | `amazon.png` | Amazon wordmark and smile | Amazon's official marks guidance: <https://affiliate-program.amazon.com/help/operating/amazonmarks>. |
 | `jumia.png` | Jumia wordmark | Jumia Group's official press media kit: <https://group.jumia.com/press/media-kit>. |
+| `magizh-logo.jpg` | Magizh Creative Art Studio logo with Tamil lettering | Artwork supplied by the site owner for this portfolio update. |
 
-The delivered raster files are optimized local copies for the small logo ribbon. The original brand artwork is not redrawn; some official pet-brand files include their colored square backgrounds as part of the supplied lockup.
+The delivered raster files are optimized local copies for the brand-card grid. The original brand artwork is not redrawn; some official pet-brand files include their colored square backgrounds as part of the supplied lockup.
