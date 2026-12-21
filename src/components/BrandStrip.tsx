@@ -9,9 +9,10 @@ const BRANDS = [
   { name: "Sheba", alt: "Sheba logo", src: "/brand-logos/sheba.png", width: 240, height: 240 },
   { name: "Amazon", alt: "Amazon logo", src: "/brand-logos/amazon.png", width: 600, height: 181 },
   { name: "Jumia", alt: "Jumia logo", src: "/brand-logos/jumia.png", width: 300, height: 56 },
+  { name: "Magizh Creative Art Studio", alt: "Magizh Creative Art Studio logo with Tamil lettering", src: "/brand-logos/magizh-logo.jpg", width: 1080, height: 1080 },
 ] as const;
 
-/** The brand cards settle into a responsive grid instead of a continuously moving marquee. */
+/** The brand cards assemble on entry and scatter out again on exit. */
 export default function BrandStrip() {
   const reduce = usePrefersReducedMotion();
 

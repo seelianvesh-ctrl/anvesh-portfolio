@@ -837,7 +837,7 @@ html.js:not(.reduce-motion) .stat-value-static {
   }
 }
 
-/* Brand cards enter from loose offsets and settle into a responsive grid. */
+/* Brand cards assemble into a responsive grid on entry and scatter back out on exit. */
 .brand-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -856,12 +856,6 @@ html.js:not(.reduce-motion) .stat-value-static {
   padding: 0.8rem;
   box-shadow: 0 8px 24px -22px rgb(22 32 25 / 36%);
   transition: border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
-}
-
-.brand-card:nth-child(7):last-child {
-  grid-column: 1 / -1;
-  width: calc(50% - 0.325rem);
-  justify-self: center;
 }
 
 .brand-card-logo {
@@ -917,10 +911,11 @@ html.js:not(.reduce-motion) .stat-value-static {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.8rem;
   }
+}
 
-  .brand-card:nth-child(7):last-child {
-    grid-column: 2;
-    width: auto;
+@media (min-width: 640px) and (max-width: 1023px) {
+  .brand-card:nth-child(7) {
+    grid-column-start: 2;
   }
 }
 
@@ -928,14 +923,6 @@ html.js:not(.reduce-motion) .stat-value-static {
   .brand-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
-  }
-
-  .brand-card:nth-child(5) {
-    grid-column-start: 2;
-  }
-
-  .brand-card:nth-child(7):last-child {
-    grid-column: auto;
   }
 }
 
