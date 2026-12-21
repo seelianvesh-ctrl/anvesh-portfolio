@@ -141,7 +141,6 @@ assert(
 for (const required of [
   "<title>Anvesh Seeli | Performance Marketing & Growth Consultant</title>",
   'rel="canonical" href="https://anveshseeli.com"',
-  '"FAQPage"',
   '"ProfessionalService"',
   "G-0SZT3K2E93",
   "hi@anveshseeli.com",

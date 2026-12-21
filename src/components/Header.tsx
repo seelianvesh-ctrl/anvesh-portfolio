@@ -16,24 +16,31 @@ import {
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { useActiveSection } from "../lib/scroll";
 import { EASE_OUT, scrollToSection, track, usePrefersReducedMotion } from "../lib/motion";
+import type { SitePage } from "../lib/pages";
 import Magnetic from "./ui/Magnetic";
 
 const NAV = [
-  { id: "home", label: "Home" },
-  { id: "work", label: "Work" },
-  { id: "about", label: "About" },
-  { id: "capabilities", label: "Expertise" },
-  { id: "contact", label: "Contact" },
+  { id: "home", label: "Home", href: "/", page: "home" as SitePage, activeIds: ["home"] },
+  { id: "work", label: "Work", href: "/work/", page: "work" as SitePage, activeIds: ["work"] },
+  { id: "about", label: "About", href: "/about/", page: "about" as SitePage, activeIds: ["about-anvesh-seeli", "about", "timeline", "credentials"] },
+  { id: "capabilities", label: "Expertise", href: "/services/", page: "services" as SitePage, activeIds: ["capabilities", "operating-system", "services", "service-audit", "service-sprint", "service-measurement", "service-fractional", "faq"] },
+  { id: "contact", label: "Contact", href: "/#contact", activeIds: ["contact"] },
 ];
 
-type DesktopDestination =
-  | { id: string; label: string; detail: string }
-  | { href: string; label: string; detail: string; anchorId?: string };
+type DesktopDestination = {
+  href: string;
+  label: string;
+  detail: string;
+  sectionId?: string;
+  anchorId?: string;
+};
 
 type DesktopNavItem = {
   id: string;
   label: string;
-  activeIds?: string[];
+  href: string;
+  page?: SitePage;
+  activeIds: string[];
   children?: DesktopDestination[];
 };
 
@@ -41,52 +48,50 @@ const DESKTOP_NAV: DesktopNavItem[] = [
   {
     id: "about",
     label: "About",
-    activeIds: ["about", "about-anvesh-seeli", "timeline", "credentials"],
+    href: "/about/",
+    page: "about",
+    activeIds: ["about-anvesh-seeli", "about", "timeline", "credentials"],
     children: [
-      { id: "about-anvesh-seeli", label: "About Anvesh", detail: "Background and operating profile" },
-      { id: "timeline", label: "Career timeline", detail: "Roles, dates, and impact" },
-      { id: "credentials", label: "Education & credentials", detail: "Academic and technical foundation" },
+      { href: "/about/#about-anvesh-seeli", sectionId: "about-anvesh-seeli", label: "About Anvesh", detail: "Background and operating profile" },
+      { href: "/about/#timeline", sectionId: "timeline", label: "Career timeline", detail: "Roles, dates, and impact" },
+      { href: "/about/#credentials", sectionId: "credentials", label: "Education & credentials", detail: "Academic and technical foundation" },
     ],
   },
-  { id: "work", label: "Work" },
+  { id: "work", label: "Work", href: "/work/", page: "work", activeIds: ["work"] },
   {
     id: "capabilities",
     label: "Capabilities",
+    href: "/services/#capabilities",
     activeIds: ["capabilities", "operating-system"],
     children: [
-      { id: "operating-system", label: "Growth Blueprint", detail: "Diagnose. Prove. Improve. Repeat." },
+      { href: "/services/#operating-system", sectionId: "operating-system", label: "Growth Blueprint", detail: "Diagnose. Prove. Improve. Repeat." },
     ],
   },
   {
     id: "services",
     label: "Services",
+    href: "/services/#services",
+    activeIds: ["services", "service-audit", "service-sprint", "service-measurement", "service-fractional", "faq"],
     children: [
-      { id: "service-audit", label: "Performance Marketing Audit", detail: "Find waste and unlock headroom" },
-      { id: "service-sprint", label: "Growth Strategy Sprint", detail: "Build a focused 90-day plan" },
-      { id: "service-measurement", label: "Measurement & Attribution Audit", detail: "Make the numbers trustworthy" },
-      { id: "service-fractional", label: "Fractional Performance Support", detail: "Add senior growth capacity" },
+      { href: "/services/#service-audit", sectionId: "service-audit", label: "Performance Marketing Audit", detail: "Find waste and unlock headroom" },
+      { href: "/services/#service-sprint", sectionId: "service-sprint", label: "Growth Strategy Sprint", detail: "Build a focused 90-day plan" },
+      { href: "/services/#service-measurement", sectionId: "service-measurement", label: "Measurement & Attribution Audit", detail: "Make the numbers trustworthy" },
+      { href: "/services/#service-fractional", sectionId: "service-fractional", label: "Fractional Performance Support", detail: "Add senior growth capacity" },
     ],
   },
   {
     id: "growth-notes",
     label: "Insights",
-    activeIds: ["growth-notes", "faq"],
+    href: "/articles/",
+    activeIds: ["growth-notes"],
     children: [
-      { id: "growth-notes", label: "Growth Notes", detail: "Short operator perspectives" },
+      { href: "/#growth-notes", sectionId: "growth-notes", label: "Growth Notes", detail: "Short operator perspectives" },
       { href: "/articles/", anchorId: "nav-item-articles", label: "Articles", detail: "Field notes and practical guides" },
-      { id: "faq", label: "FAQs", detail: "Answers about scope and fit" },
     ],
   },
-  { id: "contact", label: "Contact" },
+  { id: "contact", label: "Contact", href: "/#contact", activeIds: ["contact"] },
 ];
 
-const SECTION_TARGET: Record<string, string> = {
-  work: "case-stack-start",
-};
-
-function sectionTarget(id: string) {
-  return SECTION_TARGET[id] ?? id;
-}
 const BOOKING_URL = "https://calendly.com/seelianvesh/30min";
 
 function isUnmodifiedPrimaryClick(event: ReactMouseEvent<HTMLAnchorElement>) {
@@ -105,7 +110,7 @@ function PresenceAwareNav(props: ComponentProps<typeof motion.nav>) {
   return <motion.nav {...props} aria-hidden={!isPresent} inert={!isPresent} />;
 }
 
-export default function Header() {
+export default function Header({ page }: { page: SitePage }) {
   const reduce = usePrefersReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuHovered, setMenuHovered] = useState(false);
@@ -163,20 +168,37 @@ export default function Header() {
     return () => window.removeEventListener("resize", closeDesktopMenu);
   }, []);
 
-  const navigateToSection = (event: ReactMouseEvent<HTMLAnchorElement>, id: string) => {
+  const closeMobileMenu = () => {
+    setMenuOpen(false);
+    setMenuHovered(false);
+  };
+
+  const navigateToHref = (event: ReactMouseEvent<HTMLAnchorElement>, href: string) => {
     if (!isUnmodifiedPrimaryClick(event)) return;
 
-    // Keep the anchor's native fragment behavior if the target or enhancement
-    // is unavailable. The custom scroll is only an enhancement to a real link.
-    if (!scrollToSection(id)) return;
-    event.preventDefault();
     setOpenDesktopMenu(null);
+    const destination = new URL(href, window.location.href);
+    const staysOnPage = destination.origin === window.location.origin &&
+      destination.pathname === window.location.pathname;
 
-    if (mobileMenuExpanded) {
-      setMenuOpen(false);
-      setMenuHovered(false);
-      window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+    if (staysOnPage && destination.hash) {
+      let id = "";
+      try {
+        id = decodeURIComponent(destination.hash.slice(1));
+      } catch {
+        id = destination.hash.slice(1);
+      }
+
+      // Keep ordinary link behavior as the fallback if a target is unavailable.
+      if (id && scrollToSection(id)) {
+        event.preventDefault();
+        closeMobileMenu();
+        if (mobileMenuExpanded) window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+        return;
+      }
     }
+
+    closeMobileMenu();
   };
 
   const toggleMobileMenu = () => {
@@ -201,9 +223,9 @@ export default function Header() {
           } ${mobileMenuExpanded ? "is-mobile-expanded" : ""}`}
         >
           <a
-            href="#home"
+            href={page === "home" ? "#home" : "/"}
             id="nav-logo"
-            onClick={(event) => navigateToSection(event, "home")}
+            onClick={(event) => navigateToHref(event, page === "home" ? "#home" : "/")}
             className="group hidden shrink-0 items-center gap-2.5 rounded-full py-2 pl-1 text-left lg:flex"
             aria-label="Anvesh Seeli, back to top"
           >
@@ -217,7 +239,7 @@ export default function Header() {
 
           <nav className="site-primary-nav hidden items-center gap-0.5 rounded-full p-1 lg:flex" aria-label="Primary">
             {DESKTOP_NAV.map((item) => {
-              const isActive = item.activeIds?.includes(active) ?? active === item.id;
+              const isActive = item.page === page || item.activeIds.includes(active);
               const isOpen = openDesktopMenu === item.id;
               const submenuId = `desktop-submenu-${item.id}`;
 
@@ -259,10 +281,10 @@ export default function Header() {
                       />
                     )}
                     <a
-                      href={`#${sectionTarget(item.id)}`}
+                      href={item.href}
                       id={`nav-item-${item.id}`}
-                      onClick={(event) => navigateToSection(event, sectionTarget(item.id))}
-                      aria-current={isActive ? "location" : undefined}
+                      onClick={(event) => navigateToHref(event, item.href)}
+                      aria-current={isActive ? (item.page === page ? "page" : "location") : undefined}
                       className="site-nav-link"
                     >
                       {item.label}
@@ -293,25 +315,13 @@ export default function Header() {
                     >
                       <div className="site-desktop-dropdown-surface">
                         <p className="site-dropdown-eyebrow">Explore {item.label}</p>
-                        {item.children.map((destination) => {
-                          const isSection = "id" in destination;
-                          const destinationId = isSection ? destination.id : undefined;
-                          const href = isSection
-                            ? `#${sectionTarget(destination.id)}`
-                            : destination.href;
-                          const handleClick = isSection
-                            ? (event: ReactMouseEvent<HTMLAnchorElement>) => navigateToSection(event, sectionTarget(destination.id))
-                            : () => setOpenDesktopMenu(null);
-
-                          return (
+                        {item.children.map((destination) => (
                             <a
-                              key={isSection ? destination.id : destination.href}
-                              id={isSection
-                                ? `desktop-subitem-${item.id}-${destination.id}`
-                                : destination.anchorId ?? `desktop-subitem-${item.id}-link`}
-                              href={href}
-                              aria-current={isSection && active === destination.id ? "location" : undefined}
-                              onClick={handleClick}
+                              key={destination.sectionId ?? destination.href}
+                              id={destination.anchorId ?? `desktop-subitem-${item.id}-${destination.sectionId ?? "link"}`}
+                              href={destination.href}
+                              aria-current={destination.sectionId === active ? "location" : undefined}
+                              onClick={(event) => navigateToHref(event, destination.href)}
                               className="site-desktop-dropdown-link"
                             >
                               <span className="site-dropdown-copy">
@@ -320,8 +330,7 @@ export default function Header() {
                               </span>
                               <ArrowRight className="site-dropdown-arrow" size={14} aria-hidden="true" />
                             </a>
-                          );
-                        })}
+                        ))}
                       </div>
                     </div>
                   )}
@@ -356,10 +365,10 @@ export default function Header() {
             }}
           >
             <a
-              href="#home"
+              href={page === "home" ? "#home" : "/"}
               id="mobile-nav-item-home"
-              aria-current={active === "home" ? "location" : undefined}
-              onClick={(event) => navigateToSection(event, "home")}
+              aria-current={page === "home" && active === "home" ? "location" : undefined}
+              onClick={(event) => navigateToHref(event, page === "home" ? "#home" : "/")}
               className={`site-mobile-home-link ${active === "home" ? "is-active" : ""}`}
             >
               <svg className="site-mobile-progress" viewBox="0 0 24 24" aria-hidden="true">
@@ -391,19 +400,14 @@ export default function Header() {
                   className="site-mobile-links"
                 >
                   {NAV.filter((item) => item.id !== "home").map((item) => {
-                    const isActive = item.id === "about"
-                      ? active === "about" || active === "about-anvesh-seeli"
-                      : item.id === "capabilities"
-                        ? ["capabilities", "operating-system", "services"].includes(active)
-                        : active === item.id;
-
+                    const isActive = item.page === page || item.activeIds.includes(active);
                     return (
                       <a
                         key={item.id}
-                        href={`#${sectionTarget(item.id)}`}
+                        href={item.href}
                         id={`mobile-nav-item-${item.id}`}
-                        aria-current={isActive ? "location" : undefined}
-                        onClick={(event) => navigateToSection(event, sectionTarget(item.id))}
+                        aria-current={isActive ? (item.page === page ? "page" : "location") : undefined}
+                        onClick={(event) => navigateToHref(event, item.href)}
                         className={`site-mobile-nav-link ${isActive ? "is-active" : ""}`}
                       >
                         {item.label}
@@ -437,7 +441,7 @@ export default function Header() {
           {NAV.map((item) => (
             <a
               key={item.id}
-              href={`#${sectionTarget(item.id)}`}
+              href={item.id === "home" && page === "home" ? "#home" : item.href}
               className="min-h-12 rounded-2xl px-4 py-3 text-[0.94rem] font-semibold text-cream"
             >
               {item.label}
