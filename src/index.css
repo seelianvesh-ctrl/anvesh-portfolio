@@ -837,10 +837,57 @@ html.js:not(.reduce-motion) .stat-value-static {
   }
 }
 
-/* Brand strip: animated only when motion is permitted; copies remain decorative. */
-.marquee {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
+/* Brand cards enter from loose offsets and settle into a responsive grid. */
+.brand-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.brand-card {
+  display: grid;
+  min-width: 0;
+  min-height: 5.75rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgb(22 32 25 / 8%);
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #fbfbf9, #f7f8f4);
+  padding: 0.8rem;
+  box-shadow: 0 8px 24px -22px rgb(22 32 25 / 36%);
+  transition: border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.brand-card:nth-child(7):last-child {
+  grid-column: 1 / -1;
+  width: calc(50% - 0.325rem);
+  justify-self: center;
+}
+
+.brand-card-logo {
+  display: flex;
+  width: 100%;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.brand-card-image {
+  display: block;
+  width: auto;
+  max-width: min(100%, 9.5rem);
+  max-height: 3.2rem;
+  object-fit: contain;
+  opacity: 0.78;
+  filter: grayscale(1);
+  transition: opacity 240ms ease, filter 300ms ease, transform 300ms ease;
+}
+
+.brand-card-image-dominos {
+  width: 2.65rem;
+  height: 2.65rem;
+  flex: 0 0 auto;
 }
 
 .dominos-wordmark {
@@ -851,21 +898,45 @@ html.js:not(.reduce-motion) .stat-value-static {
   white-space: nowrap;
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-x var(--marquee-duration, 46s) linear infinite;
-  will-change: transform;
+@media (hover: hover) and (pointer: fine) {
+  .brand-card:hover {
+    border-color: rgb(22 32 25 / 18%);
+    background: #fff;
+    box-shadow: 0 16px 32px -24px rgb(22 32 25 / 32%);
+  }
+
+  .brand-card:hover .brand-card-image {
+    opacity: 1;
+    filter: grayscale(0);
+    transform: scale(1.04);
+  }
 }
 
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-  animation-play-state: paused;
+@media (min-width: 640px) {
+  .brand-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+
+  .brand-card:nth-child(7):last-child {
+    grid-column: 2;
+    width: auto;
+  }
 }
 
-@keyframes marquee-x {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
+@media (min-width: 1024px) {
+  .brand-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .brand-card:nth-child(5) {
+    grid-column-start: 2;
+  }
+
+  .brand-card:nth-child(7):last-child {
+    grid-column: auto;
+  }
 }
 
 /* Keep the native pointer: the custom marker is decorative, not a replacement. */
@@ -945,16 +1016,6 @@ html.no-js #root *::after {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.001ms !important;
-  }
-
-  .marquee-track {
-    animation: none !important;
-    transform: none !important;
-  }
-
-  .marquee {
-    -webkit-mask-image: none;
-    mask-image: none;
   }
 
   .cue-line {
