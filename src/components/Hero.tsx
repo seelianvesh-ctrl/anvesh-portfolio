@@ -1,7 +1,7 @@
-import { useEffect, useRef, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Download } from "lucide-react";
-import { EASE_OUT, scrollToSection, track, usePrefersReducedMotion } from "../lib/motion";
+import { EASE_OUT, track, usePrefersReducedMotion } from "../lib/motion";
 import Magnetic from "./ui/Magnetic";
 
 const STATS = [
@@ -40,24 +40,6 @@ const STATS = [
 ];
 
 const BOOKING_URL = "https://calendly.com/seelianvesh/30min";
-const WORK_TARGET = "case-stack-start";
-
-function handleSectionLink(event: ReactMouseEvent<HTMLAnchorElement>, id: string) {
-  if (
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  ) {
-    return;
-  }
-
-  if (scrollToSection(id)) {
-    event.preventDefault();
-    document.getElementById(id)?.focus({ preventScroll: true });
-  }
-}
 
 export default function Hero() {
   const reduce = usePrefersReducedMotion();
@@ -125,8 +107,7 @@ export default function Hero() {
                 </Magnetic>
                 <Magnetic>
                   <a
-                    href={`#${WORK_TARGET}`}
-                    onClick={(event) => handleSectionLink(event, WORK_TARGET)}
+                    href="/work/"
                     className="portfolio-outline-button px-6 py-4"
                   >
                     View Selected Work <ArrowRight size={16} strokeWidth={1.8} />

@@ -92,7 +92,7 @@ export default function About() {
                 ))}
               </div>
               <div className="growth-loop-footer">
-                <a href="#case-stack-start" className="equation-proof-link">
+                <a href="/work/#case-stack-start" className="equation-proof-link">
                   Explore cases <span aria-hidden="true">→</span>
                 </a>
               </div>

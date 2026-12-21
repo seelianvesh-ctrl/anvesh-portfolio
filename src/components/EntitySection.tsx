@@ -19,7 +19,7 @@ const SELECTED_EXPERIENCE = [
   { value: "35", label: "AMCs onboarded", source: "Simply Grow Technologies" },
 ];
 
-export default function EntitySection() {
+export default function EntitySection({ title = "About Anvesh Seeli" }: { title?: string }) {
   const reduce = usePrefersReducedMotion();
   const body = useReveal({ distance: 18 });
   const list = useReveal({ distance: 14, delay: 0.06 });
@@ -94,7 +94,7 @@ export default function EntitySection() {
 
           <div className="entity-copy pt-1 lg:pt-2">
             <p className="eyebrow">Entity Profile</p>
-            <h2 className="display-2 mt-5 max-w-[760px] text-ink">About Anvesh Seeli</h2>
+            <h2 className="display-2 mt-5 max-w-[760px] text-ink">{title}</h2>
 
             <motion.div {...body} className="mt-7 flex flex-col gap-5">
               <p className="text-[1rem] leading-[1.72] text-[#363733] sm:text-[1.05rem]">

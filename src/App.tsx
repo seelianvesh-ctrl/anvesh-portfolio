@@ -2,23 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { ReactLenis, type LenisRef } from "lenis/react";
 import type Lenis from "lenis";
 import Header from "./components/Header";
-import Hero from "./components/Hero";
-import BrandStrip from "./components/BrandStrip";
-import EntitySection from "./components/EntitySection";
-import About from "./components/About";
-import SelectedWork from "./components/SelectedWork";
-import Capabilities from "./components/Capabilities";
-import OperatingSystem from "./components/OperatingSystem";
-import Services from "./components/Services";
-import Timeline from "./components/Timeline";
-import Credentials from "./components/Credentials";
-import GrowthNotes from "./components/GrowthNotes";
-import FAQ from "./components/FAQ";
-import Contact from "./components/Contact";
 import ResumeGateModal from "./components/ResumeGateModal";
 import CustomCursor from "./components/ui/CustomCursor";
 import ScrollProgress from "./components/ui/ScrollProgress";
 import ChapterRail from "./components/ui/ChapterRail";
+import HomePage from "./pages/HomePage";
+import AboutPage from "./pages/AboutPage";
+import WorkPage from "./pages/WorkPage";
+import ServicesPage from "./pages/ServicesPage";
+import { PAGE_SECTION_IDS, type SitePage } from "./lib/pages";
 import {
   scrollToElement,
   scrollToTop,
@@ -27,23 +19,9 @@ import {
 } from "./lib/motion";
 import { startScrollTracking } from "./lib/scroll";
 
-const SECTION_IDS = [
-  "home",
-  "about-anvesh-seeli",
-  "about",
-  "work",
-  "capabilities",
-  "operating-system",
-  "services",
-  "timeline",
-  "credentials",
-  "growth-notes",
-  "faq",
-  "contact",
-];
-
-export default function App() {
+export default function App({ page = "home" }: { page?: SitePage }) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const sectionIds = PAGE_SECTION_IDS[page];
 
   useEffect(() => {
     const systemPrefersReducedMotion =
@@ -54,15 +32,15 @@ export default function App() {
   }, [prefersReducedMotion]);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("resume") !== "gate") return;
+    if (page !== "home" || new URLSearchParams(window.location.search).get("resume") !== "gate") return;
     const timer = window.setTimeout(() => {
       (window as unknown as { openResumeGate?: () => void }).openResumeGate?.();
     }, 350);
     window.history.replaceState({}, "", "/");
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [page]);
 
-  useEffect(() => startScrollTracking(SECTION_IDS), []);
+  useEffect(() => startScrollTracking(sectionIds), [sectionIds]);
 
   useEffect(() => {
     const restoreFragment = () => {
@@ -91,28 +69,24 @@ export default function App() {
     };
   }, []);
 
+  const content = page === "about"
+    ? <AboutPage />
+    : page === "work"
+      ? <WorkPage />
+      : page === "services"
+        ? <ServicesPage />
+        : <HomePage />;
+
   return (
     <LenisRoot>
       <a className="skip-link" href="#main">Skip to content</a>
       <ScrollProgress />
       <CustomCursor />
-      <Header />
+      <Header page={page} />
       <main id="main" tabIndex={-1}>
-        <Hero />
-        <BrandStrip />
-        <EntitySection />
-        <About />
-        <SelectedWork />
-        <Capabilities />
-        <OperatingSystem />
-        <Services />
-        <Timeline />
-        <Credentials />
-        <GrowthNotes />
-        <FAQ />
-        <Contact />
+        {content}
       </main>
-      <ChapterRail />
+      <ChapterRail page={page} />
       <ResumeGateModal resumeUrl="/resume.pdf" />
     </LenisRoot>
   );

@@ -33,10 +33,21 @@ function prettyArticleUrls(): Plugin {
 
 export default defineConfig(() => {
   return {
+    appType: 'mpa' as const,
     plugins: [react(), tailwindcss(), prettyArticleUrls()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+      },
+    },
+    build: {
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          about: path.resolve(__dirname, 'about/index.html'),
+          work: path.resolve(__dirname, 'work/index.html'),
+          services: path.resolve(__dirname, 'services/index.html'),
+        },
       },
     },
     server: {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { scrollToSection, usePrefersReducedMotion } from "../../lib/motion";
 import { useActiveSection } from "../../lib/scroll";
+import type { SitePage } from "../../lib/pages";
 
 /**
  * Chapter rail.
@@ -12,18 +13,32 @@ import { useActiveSection } from "../../lib/scroll";
  */
 type Chapter = { id: string; label: string };
 
-const CHAPTERS: Chapter[] = [
-  { id: "work", label: "Work" },
-  { id: "capabilities", label: "Capabilities" },
-  { id: "services", label: "Services" },
-  { id: "timeline", label: "Timeline" },
-  { id: "credentials", label: "Credentials" },
-  { id: "contact", label: "Contact" },
-];
+const CHAPTERS_BY_PAGE: Record<SitePage, Chapter[]> = {
+  home: [
+    { id: "work", label: "Work" },
+    { id: "services", label: "Services" },
+    { id: "growth-notes", label: "Insights" },
+    { id: "contact", label: "Contact" },
+  ],
+  about: [
+    { id: "about-anvesh-seeli", label: "Profile" },
+    { id: "about", label: "Approach" },
+    { id: "timeline", label: "Timeline" },
+    { id: "credentials", label: "Credentials" },
+  ],
+  work: [{ id: "work", label: "Selected work" }],
+  services: [
+    { id: "capabilities", label: "Capabilities" },
+    { id: "operating-system", label: "Approach" },
+    { id: "services", label: "Services" },
+    { id: "faq", label: "FAQs" },
+  ],
+};
 
-export default function ChapterRail() {
+export default function ChapterRail({ page }: { page: SitePage }) {
   const reduce = usePrefersReducedMotion();
   const active = useActiveSection();
+  const chapters = CHAPTERS_BY_PAGE[page];
   const [visible, setVisible] = useState(false);
   const visibleRef = useRef(false);
   const { scrollY } = useScroll();
@@ -50,7 +65,7 @@ export default function ChapterRail() {
         visible ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
     >
-      {CHAPTERS.map((chapter) => {
+      {chapters.map((chapter) => {
         const isActive = active === chapter.id;
         return (
           <button

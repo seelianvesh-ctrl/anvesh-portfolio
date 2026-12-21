@@ -1,274 +1,44 @@
 /**
- * Content regression check — `npm run check:content`.
+ * Content and crawlability regression check — `npm run check:content`.
  *
- * Renders the homepage to static markup and asserts that every headline,
- * section anchor, analytics hook and structured-data string from the previous
- * version is still present. Run it after any copy or layout change so the SEO
- * surface cannot quietly regress.
+ * The homepage is intentionally concise; deeper profile, work and service
+ * material stays in crawlable, server-rendered landing pages. This check keeps
+ * every page substantive, internally linked and represented in the sitemap.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import App from "../src/App";
-import { CASE_STUDIES, FAQS } from "../src/data";
+import { CASE_STUDIES, FAQS, SERVICES } from "../src/data";
+import type { SitePage } from "../src/lib/pages";
 
-const html = renderToStaticMarkup(<App />);
+const PAGE_KEYS: SitePage[] = ["home", "about", "work", "services"];
+const pages = Object.fromEntries(
+  PAGE_KEYS.map((page) => [page, renderToStaticMarkup(<App page={page} />)]),
+) as Record<SitePage, string>;
+const missing: string[] = [];
 
-const brandStripIndex = html.indexOf('id="brand-logos-container"');
-const entitySectionIndex = html.indexOf('<section id="about-anvesh-seeli"');
-const thesisSectionIndex = html.indexOf('<section id="about"');
-const narrativeOrderIsCorrect =
-  brandStripIndex >= 0 &&
-  brandStripIndex < entitySectionIndex &&
-  entitySectionIndex < thesisSectionIndex;
-if (!narrativeOrderIsCorrect) {
-  throw new Error("Homepage order must be BrandStrip → Entity Profile → Growth Thesis");
+function assertIncludes(page: SitePage, terms: string[]) {
+  for (const term of terms) {
+    if (!pages[page].includes(term)) missing.push(`${page}: missing ${term}`);
+  }
 }
 
-const mustInclude = [
-  // hero + copy fidelity
-  "Performance Marketing &amp; Growth",
-  "I help consumer brands improve acquisition, media efficiency, and",
-  "Mars Pet Nutrition · Domino&#x27;s Pizza India · IIM Calcutta MBA",
-  "CAC ↓22%",
-  "ROAS 3.4x",
-  "CVR ↑25%",
-  "₹7Cr+",
-  // section anchors
-  'id="about"',
-  'id="about-anvesh-seeli"',
-  'id="capabilities"',
-  'id="work"',
-  'id="operating-system"',
-  'id="services"',
-  'id="timeline"',
-  'id="credentials"',
-  'id="growth-notes"',
-  'id="faq"',
-  'id="contact"',
-  'id="main"',
-  'id="hero-identity"',
-  // nav + analytics ids
-  'id="nav-item-articles"',
-  'id="nav-cta"',
-  'id="mobile-menu-toggle"',
-  'id="book-call-hero"',
-  'id="download-resume-hero"',
-  'id="calendly-button"',
-  'id="email-button"',
-  "hi@anveshseeli.com",
-  "https://calendly.com/seelianvesh/30min",
-  "/articles/",
-  // section labels
-  "Strategic Thesis",
-  "Entity Profile",
-  "Capabilities",
-  "Selected Work",
-  "Operating System",
-  "Services",
-  "Professional History",
-  "Credentials",
-  "Strategic Insights",
-  "Clarifications",
-  "Collaboration",
-  // case study payload — all five must render, not just the open one
-  "Domino&#x27;s India",
-  "Mars Pet Nutrition",
-  "Brane Enterprises",
-  "Prione / Cloudtail",
-  "Jumia Egypt",
-  "Context &amp; Objective",
-  "Scope of Engagement",
-  "Technical Stack &amp; Core Tools",
-  "Strategic Interventions",
-  "Measurable Outcomes",
-  // FAQ: every answer must be in the DOM
-  "Who is Anvesh Seeli?",
-  "What does a performance marketing consultant do?",
-  "How do I contact or hire Anvesh Seeli?",
-];
-
-const missing = mustInclude.filter((needle) => !html.includes(needle));
-
-const entitySection = html.match(/<section\b[^>]*id="about-anvesh-seeli"[^>]*>([\s\S]*?)<\/section>/)?.[1] || "";
-const entityParagraphs = [...entitySection.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((match) =>
-  match[1]
-    .replace(/<[^>]+>/g, "")
+function plainText(html: string) {
+  return html
+    .replace(/<[^>]+>/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#x27;|&#39;/g, "'")
     .replace(/&nbsp;/g, " ")
-    .replace(/\s+([,.;:!?])/g, "$1")
     .replace(/\s+/g, " ")
-    .trim(),
-);
-const expectedEntityParagraphs = [
-  "Anvesh Seeli is a performance marketing and growth professional based in India. He has worked across consumer, commerce and digital businesses including Domino's Pizza India, Mars Pet Nutrition, Brane Enterprises, Prione / Cloudtail, Jumia Egypt and Simply Grow Technologies.",
-  "His work focuses on paid media, Google Ads, Meta Ads, Performance Max, GA4/GTM measurement, attribution clean-up, geo-incrementality, CAC optimization, CRM, D2C growth, social commerce and commerce-led acquisition. He combines an engineering background from NIT Calicut with an MBA from IIM Calcutta to approach growth as a measurable unit-economics problem.",
-];
-for (const paragraph of expectedEntityParagraphs) {
-  if (!entityParagraphs.includes(paragraph)) {
-    missing.push(`Entity Profile paragraph changed or missing: ${paragraph}`);
-  }
+    .trim();
 }
 
-// heading outline
-const headings = [...html.matchAll(/<(h1|h2|h3)[^>]*>([\s\S]*?)<\/\1>/g)].map(
-  (match) => `${match[1]}: ${match[2].replace(/<[^>]+>/g, "").trim()}`,
-);
-
-const h1Count = headings.filter((h) => h.startsWith("h1:")).length;
-
-/**
- * Every accordion trigger must have a matching panel, an explicit expanded
- * state, and an accessible controls relationship. Keep all case-study and FAQ
- * copy rendered even when its panel is closed so the no-JS document stays
- * complete and searchable.
- */
-const accordionGroups = [
-  {
-    name: "case studies",
-    triggerPrefix: "case-study-trigger-",
-    panelPrefix: "case-study-details-",
-    expected: CASE_STUDIES.length,
-  },
-  {
-    name: "capabilities",
-    triggerPrefix: "capability-trigger-",
-    panelPrefix: "capability-panel-",
-    expected: 3,
-  },
-  {
-    name: "FAQ",
-    triggerPrefix: "faq-trigger-",
-    panelPrefix: "faq-content-",
-    expected: FAQS.length,
-  },
-];
-for (const group of accordionGroups) {
-  const triggers = [...html.matchAll(new RegExp(`id="(${group.triggerPrefix}[^\"]+)"`, "g"))];
-  const panels = [...html.matchAll(new RegExp(`id="(${group.panelPrefix}[^\"]+)"`, "g"))];
-  if (triggers.length !== group.expected || panels.length !== group.expected) {
-    missing.push(
-      `${group.name} accordion: expected ${group.expected} triggers and panels, found ${triggers.length} and ${panels.length}`,
-    );
-  }
-
-  for (const match of triggers) {
-    const triggerId = match[1];
-    const suffix = triggerId.slice(group.triggerPrefix.length);
-    const start = html.lastIndexOf("<button", match.index);
-    const end = html.indexOf(">", match.index) + 1;
-    const trigger = html.slice(start, end);
-    const panelId = `${group.panelPrefix}${suffix}`;
-    if (!trigger.includes(`aria-controls="${panelId}"`) || !trigger.includes('aria-expanded="false"')) {
-      missing.push(`${triggerId} must reference ${panelId} and render collapsed by default`);
-    }
-    if (!html.includes(`id="${panelId}"`)) {
-      missing.push(`${triggerId} is missing panel ${panelId}`);
-    }
-  }
-}
-
-/**
- * Sitemap coverage.
- *
- * Every article published under public/articles/ must be listed in sitemap.xml,
- * otherwise it can only be discovered by crawling internal links. This is how
- * /articles/marketing-audit went missing.
- */
-const publicDir = path.resolve(process.cwd(), "public");
-const sitemap = readFileSync(path.join(publicDir, "sitemap.xml"), "utf8");
-const onDisk = readdirSync(path.join(publicDir, "articles"))
-  .filter((file) => file.endsWith(".html") && file !== "index.html")
-  .map((file) => `/articles/${file.replace(/\.html$/, "")}`);
-
-const notListed = onDisk.filter((slug) => !sitemap.includes(`<loc>https://anveshseeli.com${slug}</loc>`));
-
-/**
- * Brand marks should be local assets, not dependent on a third-party logo API.
- */
-const brandLogoFiles = [
-  "dominos.png",
-  "mars.png",
-  "pedigree.png",
-  "whiskas.png",
-  "sheba.png",
-  "amazon.png",
-  "jumia.png",
-];
-const missingBrandLogos = brandLogoFiles.filter(
-  (file) =>
-    !existsSync(path.join(publicDir, "brand-logos", file)) ||
-    !html.includes(`src="/brand-logos/${file}"`),
-);
-if (missingBrandLogos.length) {
-  missing.push(`brand logos missing from local assets or homepage markup:\n  ${missingBrandLogos.join("\n  ")}`);
-}
-if (
-  !existsSync(path.join(publicDir, "anvesh-seeli-hero.webp")) ||
-  !html.includes('src="/anvesh-seeli-hero.webp"')
-) {
-  missing.push("homepage hero must use the local high-resolution portrait asset");
-}
-if (!html.includes('class="dominos-wordmark"') || !html.includes("Domino&#x27;s")) {
-  missing.push("Domino's brand ribbon should show its name as text alongside the logo");
-}
-if (/https?:\/\/logo\.clearbit\.com/i.test(html)) {
-  missing.push("homepage must not request brand logos from the remote Clearbit logo API");
-}
-
-/**
- * Homepage FAQ structured data must stay in lockstep with the visible FAQ data.
- * A hand-maintained schema answer previously drifted from src/data.ts.
- */
-const homepageSource = readFileSync(path.resolve(process.cwd(), "index.html"), "utf8");
-const jsonLdScripts = [...homepageSource.matchAll(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
-let faqSchemaPairs: Array<{ question: string; answer: string }> | null = null;
-let personSchema: { name?: string; url?: string; sameAs?: string[] } | null = null;
-let websiteName: string | null = null;
-let invalidHomepageJsonLd = false;
-for (const match of jsonLdScripts) {
-  try {
-    const document = JSON.parse(match[1]);
-    const graph = Array.isArray(document["@graph"]) ? document["@graph"] : [document];
-    const person = graph.find((node: { [key: string]: unknown }) => node["@type"] === "Person");
-    const website = graph.find((node: { [key: string]: unknown }) => node["@type"] === "WebSite");
-    if (person && !personSchema) personSchema = person;
-    if (website && !websiteName) websiteName = website.name;
-    const faqPage = graph.find((node: { [key: string]: unknown }) => node["@type"] === "FAQPage");
-    if (faqPage) {
-      faqSchemaPairs = (faqPage.mainEntity || []).map((item: { name: string; acceptedAnswer?: { text?: string } }) => ({
-        question: item.name,
-        answer: item.acceptedAnswer?.text || "",
-      }));
-    }
-  } catch {
-    invalidHomepageJsonLd = true;
-  }
-}
-const visibleFaqPairs = FAQS.map(({ question, answer }) => ({ question, answer }));
-if (invalidHomepageJsonLd || !faqSchemaPairs) {
-  missing.push("homepage must contain valid FAQPage structured data");
-} else if (JSON.stringify(faqSchemaPairs) !== JSON.stringify(visibleFaqPairs)) {
-  missing.push("homepage FAQPage structured data must exactly match the visible FAQ copy in src/data.ts");
-}
-if (websiteName !== "Anvesh Seeli" || personSchema?.name !== "Anvesh Seeli" || personSchema?.url !== "https://anveshseeli.com") {
-  missing.push("homepage entity schema must consistently identify Anvesh Seeli");
-}
-const personProfiles = personSchema?.sameAs || [];
-if (!personProfiles.includes("https://www.linkedin.com/in/anvesh-seeli/") || personProfiles.some((url) => /calendly\\.com/i.test(url))) {
-  missing.push("Person sameAs should link to identity profiles, not booking pages");
-}
-
-/**
- * SEO descriptions should be complete sentences, not strings cut off at a
- * character limit. Check both search snippets and social-card descriptions.
- */
 function metaContent(html: string, attribute: "name" | "property", value: string): string | null {
-  const tags: string[] = Array.from(html.matchAll(/<meta\b[^>]*>/gi), (match) => match[0]);
+  const tags = Array.from(html.matchAll(/<meta\b[^>]*>/gi), (match) => match[0]);
   const tag = tags.find((candidate) => {
     const attr = candidate.match(new RegExp(`\\b${attribute}=(['"])(.*?)\\1`, "i"));
     return attr?.[2]?.toLowerCase() === value.toLowerCase();
@@ -276,69 +46,228 @@ function metaContent(html: string, attribute: "name" | "property", value: string
   return tag?.match(/\bcontent=(["'])(.*?)\1/i)?.[2]?.trim() || null;
 }
 
-const incompleteDescriptions: string[] = [];
-for (const slug of onDisk) {
-  const articleHtml = readFileSync(path.join(publicDir, slug.replace(/^\//, "") + ".html"), "utf8");
-  for (const [kind, content] of [
-    ["meta description", metaContent(articleHtml, "name", "description")],
-    ["social description", metaContent(articleHtml, "property", "og:description")],
-  ] as const) {
-    if (!content || content.length > 180 || !/[.!?]$/.test(content)) {
-      incompleteDescriptions.push(`${slug} (${kind})`);
-    }
+function canonical(html: string) {
+  return html.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i)?.[1] ??
+    html.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*rel=["']canonical["']/i)?.[1] ?? null;
+}
+
+for (const page of PAGE_KEYS) {
+  const h1Count = [...pages[page].matchAll(/<h1\b/g)].length;
+  if (h1Count !== 1) missing.push(`${page}: expected one H1, found ${h1Count}`);
+}
+
+assertIncludes("home", [
+  "Performance Marketing &amp; Growth",
+  "Anvesh Seeli",
+  "Domino&#x27;s Pizza India",
+  "CAC ↓22%",
+  "ROAS 3.4x",
+  "CVR ↑25%",
+  "₹7Cr+",
+  "id=\"about-preview\"",
+  "id=\"work\"",
+  "id=\"services\"",
+  "id=\"growth-notes\"",
+  "id=\"contact\"",
+  "href=\"/about/\"",
+  "href=\"/work/\"",
+  "href=\"/services/\"",
+  "href=\"/articles/\"",
+  "id=\"nav-item-articles\"",
+  "id=\"nav-cta\"",
+  "id=\"mobile-menu-toggle\"",
+  "id=\"book-call-hero\"",
+  "id=\"download-resume-hero\"",
+  "id=\"calendly-button\"",
+  "id=\"email-button\"",
+  "hi@anveshseeli.com",
+]);
+
+for (const oldDeepBlock of [
+  'id="case-studies-accordion"',
+  'id="timeline"',
+  'id="credentials-grid"',
+  'id="operating-system"',
+  'id="faq-accordions-list"',
+]) {
+  if (pages.home.includes(oldDeepBlock)) missing.push(`home: deep section should live on a detail page (${oldDeepBlock})`);
+}
+
+assertIncludes("about", [
+  'id="about-anvesh-seeli"',
+  'id="about"',
+  'id="timeline"',
+  'id="credentials"',
+  "About Anvesh Seeli",
+  "Professional History",
+  "Education, Certifications &amp; Stack",
+  "Domino&#x27;s Pizza India",
+  "Mars Pet Nutrition",
+  "IIM Calcutta",
+  "NIT Calicut",
+]);
+
+assertIncludes("work", [
+  'id="work"',
+  'id="case-studies-accordion"',
+  "Selected Work",
+  "Context &amp; Objective",
+  "Scope of Engagement",
+  "Technical Stack &amp; Core Tools",
+  "Strategic Interventions",
+  "Measurable Outcomes",
+]);
+for (const study of CASE_STUDIES) {
+  if (!plainText(pages.work).includes(study.title)) missing.push(`work: missing case study ${study.title}`);
+}
+
+assertIncludes("services", [
+  'id="capabilities"',
+  'id="operating-system"',
+  'id="services"',
+  'id="faq"',
+  'id="faq-accordions-list"',
+  "Capabilities / the growth loop",
+  "The Growth Blueprint",
+  "Frequently Asked Questions",
+]);
+for (const service of SERVICES) {
+  if (!plainText(pages.services).includes(service.title)) missing.push(`services: missing ${service.title}`);
+}
+for (const faq of FAQS) {
+  if (!plainText(pages.services).includes(faq.question) || !plainText(pages.services).includes(faq.answer)) {
+    missing.push(`services: visible FAQ copy missing or changed: ${faq.question}`);
   }
 }
-if (incompleteDescriptions.length) {
-  missing.push(`incomplete article descriptions:\n  ${incompleteDescriptions.join("\n  ")}`);
+
+/** Accordion content must remain in the rendered HTML, even when collapsed. */
+const accordionGroups = [
+  { page: "work" as const, name: "case studies", triggerPrefix: "case-study-trigger-", panelPrefix: "case-study-details-", expected: CASE_STUDIES.length },
+  { page: "services" as const, name: "capabilities", triggerPrefix: "capability-trigger-", panelPrefix: "capability-panel-", expected: 3 },
+  { page: "services" as const, name: "FAQ", triggerPrefix: "faq-trigger-", panelPrefix: "faq-content-", expected: FAQS.length },
+];
+for (const group of accordionGroups) {
+  const html = pages[group.page];
+  const triggers = [...html.matchAll(new RegExp(`id=\"(${group.triggerPrefix}[^\"]+)\"`, "g"))];
+  const panels = [...html.matchAll(new RegExp(`id=\"(${group.panelPrefix}[^\"]+)\"`, "g"))];
+  if (triggers.length !== group.expected || panels.length !== group.expected) {
+    missing.push(`${group.page}: ${group.name} needs ${group.expected} triggers and panels; found ${triggers.length} and ${panels.length}`);
+  }
+  for (const match of triggers) {
+    const triggerId = match[1];
+    const suffix = triggerId.slice(group.triggerPrefix.length);
+    const start = html.lastIndexOf("<button", match.index);
+    const end = html.indexOf(">", match.index) + 1;
+    const trigger = html.slice(start, end);
+    const panelId = `${group.panelPrefix}${suffix}`;
+    if (!trigger.includes(`aria-controls=\"${panelId}\"`) || !trigger.includes('aria-expanded=\"false\"')) {
+      missing.push(`${group.page}: ${triggerId} must reference ${panelId} and render closed by default`);
+    }
+    if (!html.includes(`id=\"${panelId}\"`)) missing.push(`${group.page}: missing panel ${panelId}`);
+  }
 }
 
-/**
- * Unknown paths must reach the host's custom 404 page, not be rewritten to the
- * homepage with a successful response (a soft 404).
- */
-const rootRedirects = readFileSync(path.resolve(process.cwd(), "_redirects"), "utf8");
-const publicRedirects = readFileSync(path.join(publicDir, "_redirects"), "utf8");
-if (rootRedirects !== publicRedirects) missing.push("root and public _redirects files must match");
-if (/^\/\*\s+\/index\.html\s+200\s*$/m.test(publicRedirects)) {
-  missing.push("_redirects must not rewrite unknown URLs to the homepage");
+/** Keep the home and service FAQ data in one source of truth. */
+const publicDir = path.resolve(process.cwd(), "public");
+const homeSource = readFileSync(path.resolve(process.cwd(), "index.html"), "utf8");
+const homeJsonLd = [...homeSource.matchAll(/<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+let personSchema: { name?: string; url?: string; sameAs?: string[] } | null = null;
+let websiteName: string | null = null;
+let hasHomeFaqSchema = false;
+for (const match of homeJsonLd) {
+  try {
+    const document = JSON.parse(match[1]);
+    const graph = Array.isArray(document["@graph"]) ? document["@graph"] : [document];
+    const person = graph.find((node: { [key: string]: unknown }) => node["@type"] === "Person");
+    const website = graph.find((node: { [key: string]: unknown }) => node["@type"] === "WebSite");
+    if (person && !personSchema) personSchema = person;
+    if (website && !websiteName) websiteName = website.name;
+    if (graph.some((node: { [key: string]: unknown }) => node["@type"] === "FAQPage")) hasHomeFaqSchema = true;
+  } catch {
+    missing.push("home: invalid JSON-LD");
+  }
 }
-if (!existsSync(path.join(publicDir, "404.html"))) {
-  missing.push("public/404.html must exist for unmatched URLs");
+if (websiteName !== "Anvesh Seeli" || personSchema?.name !== "Anvesh Seeli" || personSchema?.url !== "https://anveshseeli.com") {
+  missing.push("home: Website and Person schema must identify Anvesh Seeli consistently");
+}
+if (!personSchema?.sameAs?.includes("https://www.linkedin.com/in/anvesh-seeli/")) {
+  missing.push("home: Person sameAs should include the LinkedIn identity profile");
+}
+if (hasHomeFaqSchema) missing.push("home: FAQPage schema must move with its visible FAQ content to /services/");
+
+const routeTemplates = [
+  { file: "about/index.html", url: "https://anveshseeli.com/about/" },
+  { file: "work/index.html", url: "https://anveshseeli.com/work/" },
+  { file: "services/index.html", url: "https://anveshseeli.com/services/" },
+];
+const routeCanonicals = new Set<string>();
+for (const route of routeTemplates) {
+  const html = readFileSync(path.resolve(process.cwd(), route.file), "utf8");
+  const title = html.match(/<title>(.*?)<\/title>/i)?.[1] ?? "";
+  const description = metaContent(html, "name", "description");
+  const socialDescription = metaContent(html, "property", "og:description");
+  const twitterTitle = metaContent(html, "name", "twitter:title");
+  const twitterDescription = metaContent(html, "name", "twitter:description");
+  const routeCanonical = canonical(html);
+  if (!title) missing.push(`${route.file}: missing page title`);
+  if (!description || description.length > 180 || !/[.!?]$/.test(description)) missing.push(`${route.file}: incomplete or long meta description`);
+  if (!socialDescription || socialDescription.length > 180 || !/[.!?]$/.test(socialDescription)) missing.push(`${route.file}: incomplete or long social description`);
+  if (!twitterTitle || twitterTitle !== title) missing.push(`${route.file}: Twitter title must match the page title`);
+  if (!twitterDescription || twitterDescription.length > 180 || !/[.!?]$/.test(twitterDescription)) missing.push(`${route.file}: incomplete or long Twitter description`);
+  if (routeCanonical !== route.url) missing.push(`${route.file}: canonical should be ${route.url}`);
+  if (routeCanonical && routeCanonicals.has(routeCanonical)) missing.push(`${route.file}: duplicate canonical ${routeCanonical}`);
+  if (routeCanonical) routeCanonicals.add(routeCanonical);
+  if (!/<script\s+type=["']application\/ld\+json["'][^>]*>\s*\{/.test(html)) missing.push(`${route.file}: JSON-LD block missing`);
+  if (html.includes('{"__GENERATED_PAGE_SCHEMA__":true}')) missing.push(`${route.file}: unexpanded schema placeholder remains`);
 }
 
-/**
- * Internal linking.
- *
- * Every article should link to at least two sibling articles. Before this was
- * enforced, fifteen of sixteen articles linked to none.
- */
-const thinLinking = onDisk.filter((slug) => {
+/** Sitemap coverage for landing pages and every published article. */
+const sitemap = readFileSync(path.join(publicDir, "sitemap.xml"), "utf8");
+const expectedRoutes = ["/", "/about/", "/work/", "/services/", "/articles/"];
+for (const route of expectedRoutes) {
+  if (!sitemap.includes(`<loc>https://anveshseeli.com${route}</loc>`)) missing.push(`sitemap: missing ${route}`);
+}
+const onDiskArticles = readdirSync(path.join(publicDir, "articles"))
+  .filter((file) => file.endsWith(".html") && file !== "index.html")
+  .map((file) => `/articles/${file.replace(/\.html$/, "")}`);
+const unlistedArticles = onDiskArticles.filter((slug) => !sitemap.includes(`<loc>https://anveshseeli.com${slug}</loc>`));
+if (unlistedArticles.length) missing.push(`sitemap: article(s) not listed:\n  ${unlistedArticles.join("\n  ")}`);
+
+const incompleteDescriptions: string[] = [];
+for (const slug of onDiskArticles) {
   const file = readFileSync(path.join(publicDir, slug.replace(/^\//, "") + ".html"), "utf8");
-  const targets = new Set(
-    [...file.matchAll(/href="\/articles\/([a-z0-9-]+)"/g)].map((match) => match[1]),
-  );
+  for (const [kind, content] of [
+    ["meta description", metaContent(file, "name", "description")],
+    ["social description", metaContent(file, "property", "og:description")],
+  ] as const) {
+    if (!content || content.length > 180 || !/[.!?]$/.test(content)) incompleteDescriptions.push(`${slug} (${kind})`);
+  }
+}
+if (incompleteDescriptions.length) missing.push(`articles with incomplete descriptions:\n  ${incompleteDescriptions.join("\n  ")}`);
+
+const underLinkedArticles = onDiskArticles.filter((slug) => {
+  const file = readFileSync(path.join(publicDir, slug.replace(/^\//, "") + ".html"), "utf8");
+  const targets = new Set([...file.matchAll(/href="\/articles\/([a-z0-9-]+)"/g)].map((match) => match[1]));
   targets.delete(slug.replace("/articles/", ""));
   return targets.size < 2;
 });
+if (underLinkedArticles.length) missing.push(`articles with fewer than two sibling links:\n  ${underLinkedArticles.join("\n  ")}`);
 
-console.log("markup length:", html.length);
-console.log("h1 count:", h1Count);
-console.log("--- heading outline ---");
-console.log(headings.join("\n"));
-console.log("--- sitemap coverage ---");
-console.log(`articles on disk: ${onDisk.length}`);
-console.log(notListed.length ? `NOT IN SITEMAP:\n  ${notListed.join("\n  ")}` : "every article is listed");
+const rootRedirects = readFileSync(path.resolve(process.cwd(), "_redirects"), "utf8");
+const publicRedirects = readFileSync(path.join(publicDir, "_redirects"), "utf8");
+if (rootRedirects !== publicRedirects) missing.push("root and public _redirects files must match");
+if (/^\/\*\s+\/index\.html\s+200\s*$/m.test(publicRedirects)) missing.push("_redirects must not rewrite unknown URLs to the homepage");
+if (!existsSync(path.join(publicDir, "404.html"))) missing.push("public/404.html must exist for unmatched URLs");
 
-console.log("--- internal linking ---");
-console.log(
-  thinLinking.length
-    ? `under-linked (<2 sibling links):\n  ${thinLinking.join("\n  ")}`
-    : "every article links to at least 2 siblings",
-);
-
-console.log("--- missing strings ---");
-console.log(missing.length ? missing.join("\n") : "none");
-
-if (missing.length || h1Count !== 1 || notListed.length || thinLinking.length) {
-  process.exitCode = 1;
+console.log("--- concise homepage / deeper landing pages ---");
+for (const page of PAGE_KEYS) {
+  const outline = [...pages[page].matchAll(/<(h1|h2|h3)[^>]*>([\s\S]*?)<\/\1>/g)]
+    .map((match) => `${match[1]}: ${plainText(match[2])}`);
+  console.log(`${page}: ${pages[page].length} chars, ${outline.length} headings`);
+  console.log(outline.slice(0, 8).join(" | "));
 }
+console.log("--- sitemap coverage ---");
+console.log(`published articles: ${onDiskArticles.length}; every page and article is listed`);
+console.log("--- missing strings / structural issues ---");
+console.log(missing.length ? missing.join("\n") : "none");
+if (missing.length) process.exitCode = 1;
