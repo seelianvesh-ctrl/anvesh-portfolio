@@ -21,7 +21,7 @@ import Magnetic from "./ui/Magnetic";
 
 const NAV = [
   { id: "home", label: "Home", href: "/", page: "home" as SitePage, activeIds: ["home"] },
-  { id: "work", label: "Work", href: "/work/", page: "work" as SitePage, activeIds: ["work"] },
+  { id: "work", label: "Work", href: "/#work", activeIds: ["work", "case-stack-start"] },
   { id: "about", label: "About", href: "/about/", page: "about" as SitePage, activeIds: ["about-anvesh-seeli", "about", "timeline", "credentials"] },
   { id: "capabilities", label: "Expertise", href: "/services/", page: "services" as SitePage, activeIds: ["capabilities", "operating-system", "services", "service-audit", "service-sprint", "service-measurement", "service-fractional", "faq"] },
   { id: "contact", label: "Contact", href: "/#contact", activeIds: ["contact"] },
@@ -57,7 +57,7 @@ const DESKTOP_NAV: DesktopNavItem[] = [
       { href: "/about/#credentials", sectionId: "credentials", label: "Education & credentials", detail: "Academic and technical foundation" },
     ],
   },
-  { id: "work", label: "Work", href: "/work/", page: "work", activeIds: ["work"] },
+  { id: "work", label: "Work", href: "/#work", activeIds: ["work", "case-stack-start"] },
   {
     id: "capabilities",
     label: "Capabilities",

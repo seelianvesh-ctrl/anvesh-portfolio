@@ -6,7 +6,7 @@ import "./index.css";
 
 const root = document.getElementById("root")!;
 const requestedPage = root.dataset.page;
-const page: SitePage = requestedPage === "about" || requestedPage === "work" || requestedPage === "services"
+const page: SitePage = requestedPage === "about" || requestedPage === "services"
   ? requestedPage
   : "home";
 const app = createElement(

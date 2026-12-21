@@ -45,7 +45,6 @@ export default defineConfig(() => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           about: path.resolve(__dirname, 'about/index.html'),
-          work: path.resolve(__dirname, 'work/index.html'),
           services: path.resolve(__dirname, 'services/index.html'),
         },
       },

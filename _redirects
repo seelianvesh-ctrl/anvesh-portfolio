@@ -1,10 +1,13 @@
 # Keep the root domain as the preferred SEO version
 https://www.anveshseeli.com/* https://anveshseeli.com/:splat 301
 
-# Canonical trailing-slash versions of the new topic pages
+# Canonical trailing-slash versions of the topic pages
 /about /about/ 301
-/work /work/ 301
 /services /services/ 301
+
+# Keep the former case-study URL pointing to the work section on the homepage
+/work /#work 301
+/work/ /#work 301
 
 # Clean source-specific landing URLs for sharing/tracking without ugly UTMs
 /linkedin /index.html 200

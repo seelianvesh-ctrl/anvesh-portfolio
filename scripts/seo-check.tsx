@@ -1,9 +1,9 @@
 /**
  * Content and crawlability regression check — `npm run check:content`.
  *
- * The homepage is intentionally concise; deeper profile, work and service
- * material stays in crawlable, server-rendered landing pages. This check keeps
- * every page substantive, internally linked and represented in the sitemap.
+ * The homepage carries the full case-study section; profile and service detail
+ * live on crawlable, server-rendered landing pages. This check guards the
+ * intended architecture, internal links, metadata, schemas and sitemap.
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -12,7 +12,7 @@ import App from "../src/App";
 import { CASE_STUDIES, FAQS, SERVICES } from "../src/data";
 import type { SitePage } from "../src/lib/pages";
 
-const PAGE_KEYS: SitePage[] = ["home", "about", "work", "services"];
+const PAGE_KEYS: SitePage[] = ["home", "about", "services"];
 const pages = Object.fromEntries(
   PAGE_KEYS.map((page) => [page, renderToStaticMarkup(<App page={page} />)]),
 ) as Record<SitePage, string>;
@@ -69,8 +69,15 @@ assertIncludes("home", [
   "id=\"services\"",
   "id=\"growth-notes\"",
   "id=\"contact\"",
+  "id=\"case-studies-accordion\"",
+  "Context &amp; Objective",
+  "Scope of Engagement",
+  "Technical Stack &amp; Core Tools",
+  "Strategic Interventions",
+  "Measurable Outcomes",
   "href=\"/about/\"",
-  "href=\"/work/\"",
+  "href=\"/#work\"",
+  "href=\"#work\"",
   "href=\"/services/\"",
   "href=\"/articles/\"",
   "id=\"nav-item-articles\"",
@@ -84,7 +91,6 @@ assertIncludes("home", [
 ]);
 
 for (const oldDeepBlock of [
-  'id="case-studies-accordion"',
   'id="timeline"',
   'id="credentials-grid"',
   'id="operating-system"',
@@ -105,20 +111,11 @@ assertIncludes("about", [
   "Mars Pet Nutrition",
   "IIM Calcutta",
   "NIT Calicut",
+  "href=\"/#case-stack-start\"",
 ]);
 
-assertIncludes("work", [
-  'id="work"',
-  'id="case-studies-accordion"',
-  "Selected Work",
-  "Context &amp; Objective",
-  "Scope of Engagement",
-  "Technical Stack &amp; Core Tools",
-  "Strategic Interventions",
-  "Measurable Outcomes",
-]);
 for (const study of CASE_STUDIES) {
-  if (!plainText(pages.work).includes(study.title)) missing.push(`work: missing case study ${study.title}`);
+  if (!plainText(pages.home).includes(study.title)) missing.push(`home: missing case study ${study.title}`);
 }
 
 assertIncludes("services", [
@@ -142,7 +139,7 @@ for (const faq of FAQS) {
 
 /** Accordion content must remain in the rendered HTML, even when collapsed. */
 const accordionGroups = [
-  { page: "work" as const, name: "case studies", triggerPrefix: "case-study-trigger-", panelPrefix: "case-study-details-", expected: CASE_STUDIES.length },
+  { page: "home" as const, name: "case studies", triggerPrefix: "case-study-trigger-", panelPrefix: "case-study-details-", expected: CASE_STUDIES.length },
   { page: "services" as const, name: "capabilities", triggerPrefix: "capability-trigger-", panelPrefix: "capability-panel-", expected: 3 },
   { page: "services" as const, name: "FAQ", triggerPrefix: "faq-trigger-", panelPrefix: "faq-content-", expected: FAQS.length },
 ];
@@ -197,7 +194,6 @@ if (hasHomeFaqSchema) missing.push("home: FAQPage schema must move with its visi
 
 const routeTemplates = [
   { file: "about/index.html", url: "https://anveshseeli.com/about/" },
-  { file: "work/index.html", url: "https://anveshseeli.com/work/" },
   { file: "services/index.html", url: "https://anveshseeli.com/services/" },
 ];
 const routeCanonicals = new Set<string>();
@@ -223,10 +219,12 @@ for (const route of routeTemplates) {
 
 /** Sitemap coverage for landing pages and every published article. */
 const sitemap = readFileSync(path.join(publicDir, "sitemap.xml"), "utf8");
-const expectedRoutes = ["/", "/about/", "/work/", "/services/", "/articles/"];
+const expectedRoutes = ["/", "/about/", "/services/", "/articles/"];
 for (const route of expectedRoutes) {
   if (!sitemap.includes(`<loc>https://anveshseeli.com${route}</loc>`)) missing.push(`sitemap: missing ${route}`);
 }
+if (sitemap.includes("https://anveshseeli.com/work/")) missing.push("sitemap: legacy /work/ URL should not be listed after work moves home");
+if (existsSync(path.resolve(process.cwd(), "work/index.html"))) missing.push("work: remove the dedicated route now that case studies live on the homepage");
 const onDiskArticles = readdirSync(path.join(publicDir, "articles"))
   .filter((file) => file.endsWith(".html") && file !== "index.html")
   .map((file) => `/articles/${file.replace(/\.html$/, "")}`);
@@ -256,10 +254,13 @@ if (underLinkedArticles.length) missing.push(`articles with fewer than two sibli
 const rootRedirects = readFileSync(path.resolve(process.cwd(), "_redirects"), "utf8");
 const publicRedirects = readFileSync(path.join(publicDir, "_redirects"), "utf8");
 if (rootRedirects !== publicRedirects) missing.push("root and public _redirects files must match");
+if (!/^\/work\s+\/#work\s+301\s*$/m.test(publicRedirects) || !/^\/work\/\s+\/#work\s+301\s*$/m.test(publicRedirects)) {
+  missing.push("_redirects: legacy /work and /work/ should redirect to the homepage work section");
+}
 if (/^\/\*\s+\/index\.html\s+200\s*$/m.test(publicRedirects)) missing.push("_redirects must not rewrite unknown URLs to the homepage");
 if (!existsSync(path.join(publicDir, "404.html"))) missing.push("public/404.html must exist for unmatched URLs");
 
-console.log("--- concise homepage / deeper landing pages ---");
+console.log("--- homepage / dedicated landing pages ---");
 for (const page of PAGE_KEYS) {
   const outline = [...pages[page].matchAll(/<(h1|h2|h3)[^>]*>([\s\S]*?)<\/\1>/g)]
     .map((match) => `${match[1]}: ${plainText(match[2])}`);
