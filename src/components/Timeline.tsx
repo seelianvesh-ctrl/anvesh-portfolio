@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { motion, useScroll, useSpring } from "motion/react";
 import SectionHeader from "./ui/SectionHeader";
 import { TIMELINE } from "../data";
-import { useActiveIndex, usePrefersReducedMotion } from "../lib/motion";
+import { EASE_OUT, useActiveIndex, usePrefersReducedMotion } from "../lib/motion";
 
 const CHRONOLOGICAL_TIMELINE = [...TIMELINE].reverse();
 const CAREER_STAGE_LABELS = ["Foundation", "Scale", "Systems", "First-party", "Present"] as const;
@@ -38,6 +38,7 @@ export default function Timeline() {
   };
 
   const spotlight = CHRONOLOGICAL_TIMELINE[spotlightIndex];
+  const activeEntry = CHRONOLOGICAL_TIMELINE[active] ?? CHRONOLOGICAL_TIMELINE[0];
 
   return (
     <section id="timeline" className="career-section border-t border-hairline-dark bg-deep-charcoal text-cream">
@@ -96,41 +97,82 @@ export default function Timeline() {
           <span className="hidden font-mono text-[0.66rem] uppercase tracking-[0.14em] text-white/55 md:block">Oldest → newest</span>
         </div>
 
-        <div className="career-ledger relative mt-7">
-          <div aria-hidden="true" className="career-ledger-rail hidden md:block">
-            <motion.span className="career-ledger-fill" style={{ scaleY: reduce ? 1 : fill }} />
+        <div className="career-timeline-layout mt-7">
+          <aside className="career-timeline-visual" aria-label="Career timeline portrait">
+            <motion.figure
+              className="career-sticky-photo"
+              initial={reduce ? false : { opacity: 0, y: 18, clipPath: "inset(0 0 100% 0 round 22px)" }}
+              whileInView={{ opacity: 1, y: 0, clipPath: "inset(0 0 0 0 round 22px)" }}
+              viewport={{ once: true, margin: "-8% 0px -12% 0px" }}
+              transition={reduce ? { duration: 0 } : { duration: 0.76, ease: EASE_OUT }}
+            >
+              <img
+                src="/anvesh-seeli.jpg"
+                alt="Anvesh Seeli in a navy suit"
+                width={400}
+                height={400}
+                loading="lazy"
+                decoding="async"
+                className="career-sticky-photo-image"
+              />
+              <span className="career-sticky-photo-shade" aria-hidden="true" />
+              <span className="career-sticky-photo-orbit" aria-hidden="true" />
+              <div className="career-sticky-photo-topline" aria-hidden="true">
+                <span>Career / in motion</span>
+                <span>{String(active + 1).padStart(2, "0")} / {String(CHRONOLOGICAL_TIMELINE.length).padStart(2, "0")}</span>
+              </div>
+              <motion.figcaption
+                key={activeEntry.id}
+                className="career-sticky-photo-caption"
+                initial={reduce ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.28, ease: EASE_OUT }}
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                <span className="career-sticky-photo-kicker">Milestone in view</span>
+                <strong>{activeEntry.company}</strong>
+                <span>{activeEntry.period}</span>
+              </motion.figcaption>
+            </motion.figure>
+          </aside>
+
+          <div className="career-ledger relative">
+            <div aria-hidden="true" className="career-ledger-rail hidden md:block">
+              <motion.span className="career-ledger-fill" style={{ scaleY: reduce ? 1 : fill }} />
+            </div>
+            <ol ref={listRef} className="career-ledger-list md:pl-14">
+              {CHRONOLOGICAL_TIMELINE.map((entry, index) => {
+                const isActive = active === index;
+                return (
+                  <motion.li
+                    key={entry.id}
+                    ref={setRef(index)}
+                    initial={reduce ? false : { opacity: 0, y: 18, clipPath: "inset(0 0 100% 0 round 22px)" }}
+                    whileInView={{ opacity: 1, y: 0, clipPath: "inset(0 0 0 0 round 22px)" }}
+                    viewport={{ once: true, margin: "-8% 0px -12% 0px" }}
+                    transition={reduce ? { duration: 0 } : { duration: 0.64, delay: Math.min(index * 0.04, 0.16), ease: EASE_OUT }}
+                    className={`career-ledger-card ${isActive ? "is-active" : ""}`}
+                  >
+                    <span aria-hidden="true" className="career-ledger-marker" />
+                    <div className="career-ledger-date">
+                      <p>{entry.period}</p>
+                      <p>{entry.location}</p>
+                    </div>
+                    <div className="career-ledger-copy">
+                      <h4>{entry.role}</h4>
+                      <p className="career-ledger-company">{entry.company}</p>
+                      <ul>
+                        {entry.highlights.map((highlight) => (
+                          <li key={highlight}><span aria-hidden="true" />{highlight}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </motion.li>
+                );
+              })}
+            </ol>
           </div>
-          <ol ref={listRef} className="career-ledger-list md:pl-14">
-            {CHRONOLOGICAL_TIMELINE.map((entry, index) => {
-              const isActive = active === index;
-              return (
-                <motion.li
-                  key={entry.id}
-                  ref={setRef(index)}
-                  initial={reduce ? false : { y: 14, clipPath: "inset(0 0 100% 0 round 22px)" }}
-                  whileInView={{ y: 0, clipPath: "inset(0 0 0 0 round 22px)" }}
-                  viewport={{ once: true, margin: "-8% 0px -12% 0px" }}
-                  transition={reduce ? { duration: 0 } : { duration: 0.64, delay: Math.min(index * 0.04, 0.16), ease: [0.22, 1, 0.36, 1] }}
-                  className={`career-ledger-card ${isActive ? "is-active" : ""}`}
-                >
-                  <span aria-hidden="true" className="career-ledger-marker" />
-                  <div className="career-ledger-date">
-                    <p>{entry.period}</p>
-                    <p>{entry.location}</p>
-                  </div>
-                  <div className="career-ledger-copy">
-                    <h4>{entry.role}</h4>
-                    <p className="career-ledger-company">{entry.company}</p>
-                    <ul>
-                      {entry.highlights.map((highlight) => (
-                        <li key={highlight}><span aria-hidden="true" />{highlight}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </motion.li>
-              );
-            })}
-          </ol>
         </div>
       </div>
     </section>

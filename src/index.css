@@ -2914,6 +2914,294 @@ section[id] {
   color: var(--page-lime);
 }
 
+.career-timeline-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.career-timeline-visual,
+.career-ledger {
+  min-width: 0;
+}
+
+.career-sticky-photo {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  height: clamp(16rem, 68vw, 23rem);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 24px;
+  background: #172018;
+  box-shadow: 0 28px 70px -42px rgb(0 0 0 / 84%);
+  isolation: isolate;
+}
+
+.career-sticky-photo::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0.55rem;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 18px;
+  content: "";
+  pointer-events: none;
+}
+
+.career-sticky-photo-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+  filter: saturate(0.86) contrast(1.02);
+  transform: scale(1.015);
+}
+
+.career-sticky-photo-shade {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(12 17 13 / 25%) 0%, transparent 35%, rgb(12 17 13 / 5%) 54%, rgb(12 17 13 / 88%) 100%);
+}
+
+.career-sticky-photo-orbit {
+  position: absolute;
+  z-index: 1;
+  top: 12%;
+  right: -12%;
+  width: 68%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(215 255 67 / 32%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgb(215 255 67 / 4%), 0 0 0 42px rgb(215 255 67 / 3%);
+  pointer-events: none;
+}
+
+.career-sticky-photo-topline {
+  position: absolute;
+  z-index: 3;
+  top: 1.1rem;
+  right: 1.1rem;
+  left: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  color: #fffdf7;
+  font-family: var(--font-mono);
+  font-size: 0.57rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 55%);
+}
+
+.career-sticky-photo-topline span:last-child {
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 999px;
+  background: rgb(17 23 17 / 48%);
+  padding: 0.4rem 0.58rem;
+  font-size: 0.54rem;
+  letter-spacing: 0.08em;
+}
+
+.career-sticky-photo-caption {
+  position: absolute;
+  z-index: 3;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  left: 1.2rem;
+  display: grid;
+  gap: 0.3rem;
+  border-top: 1px solid rgb(255 255 255 / 28%);
+  padding-top: 0.85rem;
+}
+
+.career-sticky-photo-kicker {
+  color: var(--page-lime);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.career-sticky-photo-caption strong {
+  color: #fffdf7;
+  font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+  font-weight: 760;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+
+.career-sticky-photo-caption > span:last-child {
+  color: rgb(255 253 247 / 70%);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
+@media (min-width: 1024px) {
+  .career-timeline-layout {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: clamp(1.4rem, 3.5vw, 3rem);
+  }
+
+  .career-sticky-photo {
+    position: sticky;
+    top: 6.25rem;
+    height: min(68vh, 38rem);
+    min-height: 22rem;
+  }
+}
+
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  .career-timeline-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .career-timeline-visual,
+  .career-ledger {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .career-timeline-visual {
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .career-sticky-photo {
+    position: sticky;
+    top: 5.25rem;
+    height: 5.6rem;
+    min-height: 0;
+    border-radius: 16px;
+    pointer-events: auto;
+  }
+
+  .career-sticky-photo::after {
+    inset: 0.35rem;
+    border-radius: 12px;
+  }
+
+  .career-sticky-photo-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5.5rem;
+    height: 100%;
+    object-position: 50% 24%;
+  }
+
+  .career-sticky-photo-shade {
+    background: linear-gradient(90deg, transparent 0%, rgb(12 17 13 / 14%) 23%, #111711 46%, #111711 100%);
+  }
+
+  .career-sticky-photo-orbit {
+    display: none;
+  }
+
+  .career-sticky-photo-topline {
+    top: 0.45rem;
+    right: 0.65rem;
+    left: 6rem;
+    justify-content: flex-end;
+    font-size: 0.48rem;
+  }
+
+  .career-sticky-photo-topline span:first-child,
+  .career-sticky-photo-kicker {
+    display: none;
+  }
+
+  .career-sticky-photo-topline span:last-child {
+    padding: 0.22rem 0.4rem;
+    font-size: 0.48rem;
+  }
+
+  .career-sticky-photo-caption {
+    right: 0.7rem;
+    bottom: 0.52rem;
+    left: 6rem;
+    gap: 0.1rem;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .career-sticky-photo-caption strong {
+    overflow: hidden;
+    font-size: 0.76rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .career-sticky-photo-caption > span:last-child {
+    font-size: 0.52rem;
+  }
+
+  .career-ledger {
+    z-index: 1;
+    padding-top: 6.8rem;
+  }
+
+  .career-timeline-layout .career-ledger-list {
+    padding-left: 0;
+  }
+
+  .career-timeline-layout .career-ledger-rail {
+    display: none;
+  }
+
+  .career-timeline-layout .career-ledger-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+
+  .career-timeline-layout .career-ledger-marker {
+    display: none;
+  }
+
+  .career-ledger-heading > span {
+    display: none;
+  }
+
+  .career-spotlight {
+    min-height: 28rem;
+  }
+
+  .career-spotlight-content {
+    max-width: 100%;
+    padding: 2rem 0 2.5rem;
+  }
+
+  .career-spotlight-content h3 {
+    max-width: 10ch;
+    font-size: clamp(2.2rem, 9vw, 3.6rem);
+  }
+
+  .career-spotlight-highlight {
+    max-width: 29rem;
+    font-size: 0.75rem;
+  }
+
+  .career-spotlight-decoration {
+    top: 15%;
+    right: -26%;
+    width: 76vw;
+  }
+
+  .career-step-selector {
+    gap: 0.4rem;
+  }
+
+  .career-step-button {
+    min-height: 2.45rem;
+    padding-inline: 0.68rem;
+    font-size: 0.52rem;
+  }
+}
+
 .career-ledger-rail {
   position: absolute;
   top: 0;
@@ -2952,8 +3240,9 @@ section[id] {
 }
 
 .career-ledger-card.is-active {
-  border-color: rgb(215 255 67 / 55%);
-  background: rgb(215 255 67 / 5%);
+  border-color: rgb(215 255 67 / 72%);
+  background: rgb(215 255 67 / 8%);
+  box-shadow: inset 3px 0 0 var(--page-lime);
 }
 
 .career-ledger-marker {
