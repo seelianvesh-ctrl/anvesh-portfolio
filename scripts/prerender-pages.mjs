@@ -19,8 +19,13 @@ const pages = [
       "CVR ↑25%",
       "₹7Cr+",
       "/about/",
-      "/work/",
       "/services/",
+      "id=\"case-studies-accordion\"",
+      "Context &amp; Objective",
+      "Scope of Engagement",
+      "Technical Stack &amp; Core Tools",
+      "Strategic Interventions",
+      "Measurable Outcomes",
       "hi@anveshseeli.com",
     ],
   },
@@ -37,20 +42,6 @@ const pages = [
       "Credentials",
       "IIM Calcutta",
       "NIT Calicut",
-    ],
-  },
-  {
-    key: "work",
-    file: "dist/work/index.html",
-    route: "/work/",
-    requirements: [
-      "Performance marketing case studies.",
-      "Domino&#x27;s India",
-      "Mars Pet Nutrition",
-      "Brane Enterprises",
-      "Prione / Cloudtail",
-      "Jumia Egypt",
-      "Measurable Outcomes",
     ],
   },
   {
@@ -139,7 +130,7 @@ function personNode() {
   };
 }
 
-function pageSchema(page, { CASE_STUDIES, FAQS, SERVICES }) {
+function pageSchema(page, { FAQS, SERVICES }) {
   const website = { "@id": `${BASE_URL}/#website` };
   const person = { "@id": `${BASE_URL}/#person` };
 
@@ -158,30 +149,6 @@ function pageSchema(page, { CASE_STUDIES, FAQS, SERVICES }) {
         },
         personNode(),
       ],
-    };
-  }
-
-  if (page === "work") {
-    return {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "@id": `${BASE_URL}/work/#webpage`,
-      url: `${BASE_URL}/work/`,
-      name: "Performance marketing case studies",
-      description: "Selected performance marketing and growth case studies from Anvesh Seeli.",
-      isPartOf: website,
-      author: person,
-      mainEntity: {
-        "@type": "ItemList",
-        itemListOrder: "https://schema.org/ItemListOrderAscending",
-        numberOfItems: CASE_STUDIES.length,
-        itemListElement: CASE_STUDIES.map((study, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          name: `${study.title}: ${study.subtitle}`,
-          url: `${BASE_URL}/work/#case-study-trigger-${study.id}`,
-        })),
-      },
     };
   }
 
@@ -235,7 +202,7 @@ function pageSchema(page, { CASE_STUDIES, FAQS, SERVICES }) {
   throw new Error(`prerender: no page schema defined for ${page}`);
 }
 
-function homeSchema(html) {
+function homeSchema(html, { CASE_STUDIES }) {
   const scriptMatch = html.match(/<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i);
   if (!scriptMatch) throw new Error("prerender: homepage JSON-LD block is missing");
   const document = JSON.parse(scriptMatch[1]);
@@ -248,6 +215,20 @@ function homeSchema(html) {
       name: "Anvesh Seeli | Performance Marketing & Growth Consultant",
       isPartOf: { "@id": `${BASE_URL}/#website` },
       about: { "@id": `${BASE_URL}/#person` },
+      hasPart: { "@id": `${BASE_URL}/#selected-work` },
+    });
+    document["@graph"].push({
+      "@type": "ItemList",
+      "@id": `${BASE_URL}/#selected-work`,
+      name: "Selected performance marketing case studies",
+      itemListOrder: "https://schema.org/ItemListOrderAscending",
+      numberOfItems: CASE_STUDIES.length,
+      itemListElement: CASE_STUDIES.map((study, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: `${study.title}: ${study.subtitle}`,
+        url: `${BASE_URL}/#case-study-trigger-${study.id}`,
+      })),
     });
   }
   return JSON.stringify(document, null, 2).replace(/</g, "\\u003c");
@@ -260,9 +241,8 @@ function validatePageSchema(html, page, { CASE_STUDIES, FAQS, SERVICES }) {
   const graph = Array.isArray(document["@graph"]) ? document["@graph"] : [document];
   const types = graph.map((node) => node["@type"]);
   const expectedByPage = {
-    home: ["WebPage", "WebSite", "Person", "ProfessionalService"],
+    home: ["WebPage", "WebSite", "Person", "ProfessionalService", "ItemList"],
     about: ["AboutPage", "Person"],
-    work: ["CollectionPage"],
     services: ["CollectionPage", "ItemList", "Service", "FAQPage", "Person"],
   };
 
@@ -274,10 +254,10 @@ function validatePageSchema(html, page, { CASE_STUDIES, FAQS, SERVICES }) {
   if (page.key === "home" && types.includes("FAQPage")) {
     throw new Error("prerender: homepage must not contain FAQPage schema after FAQs move to /services/");
   }
-  if (page.key === "work") {
-    const itemList = document.mainEntity;
+  if (page.key === "home") {
+    const itemList = graph.find((node) => node["@id"] === `${BASE_URL}/#selected-work`);
     if (itemList?.itemListElement?.length !== CASE_STUDIES.length) {
-      throw new Error(`prerender: work ItemList should contain ${CASE_STUDIES.length} case studies`);
+      throw new Error(`prerender: homepage ItemList should contain ${CASE_STUDIES.length} case studies`);
     }
   }
   if (page.key === "services") {
@@ -319,7 +299,7 @@ try {
     let html = previousRoute?.html ?? fs.readFileSync(output, "utf8");
 
     if (page.key === "home") {
-      const schemaJson = homeSchema(html);
+      const schemaJson = homeSchema(html, data);
       html = html.replace(
         /(<script\s+type="application\/ld\+json"[^>]*>)[\s\S]*?(<\/script>)/i,
         (_match, openTag, closeTag) => `${openTag}${schemaJson}${closeTag}`,

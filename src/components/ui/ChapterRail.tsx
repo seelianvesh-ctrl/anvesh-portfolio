@@ -15,7 +15,8 @@ type Chapter = { id: string; label: string };
 
 const CHAPTERS_BY_PAGE: Record<SitePage, Chapter[]> = {
   home: [
-    { id: "work", label: "Work" },
+    { id: "work", label: "Selected work" },
+    { id: "case-stack-start", label: "Case studies" },
     { id: "services", label: "Services" },
     { id: "growth-notes", label: "Insights" },
     { id: "contact", label: "Contact" },
@@ -26,7 +27,6 @@ const CHAPTERS_BY_PAGE: Record<SitePage, Chapter[]> = {
     { id: "timeline", label: "Timeline" },
     { id: "credentials", label: "Credentials" },
   ],
-  work: [{ id: "work", label: "Selected work" }],
   services: [
     { id: "capabilities", label: "Capabilities" },
     { id: "operating-system", label: "Approach" },

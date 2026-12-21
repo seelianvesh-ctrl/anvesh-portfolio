@@ -8,7 +8,6 @@ import ScrollProgress from "./components/ui/ScrollProgress";
 import ChapterRail from "./components/ui/ChapterRail";
 import HomePage from "./pages/HomePage";
 import AboutPage from "./pages/AboutPage";
-import WorkPage from "./pages/WorkPage";
 import ServicesPage from "./pages/ServicesPage";
 import { PAGE_SECTION_IDS, type SitePage } from "./lib/pages";
 import {
@@ -71,11 +70,9 @@ export default function App({ page = "home" }: { page?: SitePage }) {
 
   const content = page === "about"
     ? <AboutPage />
-    : page === "work"
-      ? <WorkPage />
-      : page === "services"
-        ? <ServicesPage />
-        : <HomePage />;
+    : page === "services"
+      ? <ServicesPage />
+      : <HomePage />;
 
   return (
     <LenisRoot>

@@ -107,7 +107,7 @@ export default function Hero() {
                 </Magnetic>
                 <Magnetic>
                   <a
-                    href="/work/"
+                    href="#work"
                     className="portfolio-outline-button px-6 py-4"
                   >
                     View Selected Work <ArrowRight size={16} strokeWidth={1.8} />
