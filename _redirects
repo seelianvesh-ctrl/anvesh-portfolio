@@ -21,3 +21,13 @@ https://www.anveshseeli.com/* https://anveshseeli.com/:splat 301
 
 # Unknown paths use the root 404.html page with a 404 response.
 # Do not add a catch-all rewrite to /index.html; it masks missing URLs.
+
+# Legacy URLs from the previous site structure (still drawing Search Console
+# impressions in Dec 2026) point to their closest current equivalents
+/blog /articles/ 301
+/blog/ /articles/ 301
+/blog/* /articles/ 301
+/projects /#work 301
+/projects/ /#work 301
+/contact /#contact 301
+/contact/ /#contact 301
