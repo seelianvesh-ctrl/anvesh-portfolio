@@ -144,7 +144,7 @@ textarea:focus-visible {
   .display-2 {
     font-size: clamp(2.4rem, 5.8vw, 5rem);
     font-weight: 620;
-    line-height: 0.97;
+    line-height: 1.04;
     letter-spacing: -0.075em;
   }
 
@@ -2057,7 +2057,7 @@ section[id] {
 
 .entity-copy > .display-2 {
   font-size: clamp(2.5rem, 5.4vw, 5rem);
-  line-height: 0.94;
+  line-height: 1.02;
 }
 
 .entity-copy p strong {
